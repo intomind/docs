@@ -46,7 +46,8 @@ ASSEMBLED = [
     ("protocol.md", "intomind-ble-protocol-v1.4.md",
      "the protocol contract the firmware and every host implement",
      "Version 1.4 of the IntoMind Bluetooth protocol: USB power, the heads' encoder ids, "
-     "and embedding notifications that fit every link."),
+     "embedding notifications that fit every link, lead-off detection on the IntoMind One, "
+     "and an update as the device takes it."),
     ("protocol-1-3.md", "intomind-ble-protocol-v1.3.md",
      "version 1.3 of the protocol contract",
      "Version 1.3 of the IntoMind Bluetooth protocol: model cadence, the synthetic signal, "
@@ -74,6 +75,7 @@ NAV = [
     ("index.html", "Start"),
     ("device.html", "The device"),
     ("command-center.html", "Command Center"),
+    ("updating.html", "Updating"),
     ("python.html", "Python"),
     ("files.html", "Recordings and files"),
     ("rust.html", "Rust"),
@@ -556,8 +558,8 @@ def main() -> int:
     llms = ["# IntoMind One documentation", "",
             "> IntoMind One (model IM-1) is a four-channel wearable EEG device. It streams timestamped 24-bit "
             "signal to a computer over Bluetooth Low Energy, runs a small neural network on the device, and marks "
-            "every lost sample. This site documents the device, the Command Center, the Python API, the JavaScript and "
-            "Rust SDK, the model on the device, and the Bluetooth protocol.", "",
+            "every lost sample. This site documents the device, the Command Center, the Python library, the JavaScript and "
+            "Rust SDK, the intomind library for MicroPython, the model on the device, and the Bluetooth protocol.", "",
             "Every page is also published as Markdown, at the same address with `.md` in place of `.html`.", ""]
     for heading, names in [("Docs", [n for n in ordered if not n.startswith("protocol")]),
                            ("Protocol contract", [VERSIONS[0][0]]),

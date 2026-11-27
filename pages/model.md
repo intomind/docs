@@ -1,6 +1,6 @@
 ---
 title: The model and heads
-description: The neural network on the IntoMind One describes every 4 seconds of EEG with 76 numbers. Collect them, train your own heads, run the heads on the device, and turn the model's tokens back into signal.
+description: The neural network on the IntoMind One describes every 4 seconds of EEG with 76 numbers. Collect them, train your own heads or take IntoMind's, run the heads on the device, and turn the model's tokens back into signal.
 ---
 
 # The model and heads
@@ -17,9 +17,13 @@ A head is weights, never code. The device does not run code you send it.
 
 ## What ships
 
-Every IntoMind One carries three open heads. Age is built into the model and selected when the device starts. Sex is in slot 1, one of the four slots that are yours. The reconstruction head is built into the model, where the device uses it for the [synthetic signal](/device.html#the-synthetic-signal).
+Every IntoMind One carries three open heads. Age ships inside the model file, in slot 0, and is selected when the device starts. Sex is in slot 1. Slots 1 to 4 are yours and take any head. The reconstruction head is built into the model, where the device uses it for the [synthetic signal](/device.html#the-synthetic-signal).
 
 Age and sex show what an embedding carries. They are not useful predictors of either. The heads and how they were measured are published at [github.com/intomind/eeg-foundation-model-heads](https://github.com/intomind/eeg-foundation-model-heads).
+
+## Heads from IntoMind
+
+IntoMind also offers heads for a model at download.intomind.com, in the model's folder, as [What the site holds](/updating.html#what-the-site-holds) lists: age and sex for Mu 171K. In the Command Center, the Model tab of BCI settings lists, from Intermediate, the heads offered for the model the device runs, each by its name and what it gives, such as age, age in years. They are under "Heads from IntoMind", below upload a head file. Press a head's name, and the Command Center fetches it then and shows it as "A head from IntoMind: age". It then goes in as a head file of your own does: choose one of your slots, empty or replacing what it holds, and press Upload. A device that runs another model is offered none of these.
 
 ## Embeddings from the device
 
@@ -30,7 +34,7 @@ The device sends the encoder's output on request while it streams, in two forms:
 
 ```python
 await device.start()
-windows = await device.collect_embeddings(100, form="window")   # about seven minutes
+windows = await device.collect_embeddings(100, form="window")   # at least six minutes and 40 seconds
 tokens = await device.collect_embeddings(1, form="tokens")      # one window's tokens
 ```
 
@@ -41,6 +45,7 @@ Each window carries the index and device time of its first sample, so it lines u
 ```python
 from intomind.model import train_head
 
+targets = [0] * 50 + [1] * 50                  # one number for each window: here 0 at rest, 1 focused
 head = train_head([w.embedding for w in windows], targets, name="focus",
                   encoder_id=windows[0].encoder_id)
 ```
@@ -50,9 +55,11 @@ head = train_head([w.embedding for w in windows], targets, name="focus",
 ## Running it on the device
 
 ```python
+await device.stop()                                    # a head goes on while the device is not streaming
 await device.upload_head(head, slot=2, select=True)    # slots 1 to 4 are yours; 1 holds the sex head
 device.on_prediction = lambda dev, p: print(p.outputs)
 await device.set_predictions(True)
+await device.start()                                   # predictions come with the stream
 ```
 
 The device checks a head's hash and its shape before it stores it. It never checks for a signature of ours, so you can run any head you train. A head records the encoder it was trained on, and the library and the Command Center warn you when it differs from the device's.
@@ -76,7 +83,7 @@ The model reads the stream: the processing chain's output, or the unfiltered sig
 
 ## Turning tokens back into signal
 
-The open reconstruction head ships with the Python API and turns each token back into the fifth of a second it came from.
+The open reconstruction head ships with the Python library and turns each token back into the fifth of a second it came from.
 
 ```python
 from intomind.model import Reconstructor
@@ -90,4 +97,4 @@ What comes back is what the encoder kept of the window, in the model's normalize
 
 ## The weights
 
-The encoder's weights stay on the device. They arrive only in signed updates from IntoMind, cannot be read over the link, and are not published. Everything you work with is open: the embeddings and tokens the device sends, the heads you train, and the reconstruction head.
+The encoder's weights stay on the device. They arrive only in signed updates from IntoMind, which the Command Center installs as [Updating](/updating.html) says, cannot be read over the link, and are not published. Everything you work with is open: the embeddings and tokens the device sends, the heads you train, and the reconstruction head.

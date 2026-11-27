@@ -1,6 +1,6 @@
 ---
 title: IntoMind One
-description: Documentation for IntoMind One, a four-channel wearable EEG device, and for its open software: the Command Center, the Python API, the SDK for Rust and JavaScript, and the intomind library for MicroPython.
+description: Documentation for IntoMind One, a four-channel wearable EEG device, and for its open software: the Command Center, the Python library, the SDK for Rust and JavaScript, and the intomind library for MicroPython.
 ---
 
 # IntoMind™ One
@@ -12,8 +12,9 @@ IntoMind One is a research grade EEG device that you wear. It streams four chann
 | | |
 |---|---|
 | [The device](/device.html) | what is in the box, charging, wearing it, the lights, and connecting |
-| [Command Center](/command-center.html) | the app for seeing the signal, recording, and exporting |
-| [Python](/python.html) | the API, for scripts, recordings and analysis |
+| [Command Center](/command-center.html) | the app for seeing the signal, recording, and exporting, as a web page or a program |
+| [Updating](/updating.html) | updating the device's firmware and model from the Command Center |
+| [Python](/python.html) | the library, for scripts, recordings and analysis |
 | [Recordings and files](/files.html) | what a recording is, what each export holds, and the rule versions follow |
 | [Rust](/rust.html) and [JavaScript](/javascript.html) | the SDK, for building your own applications |
 | [MicroPython](/micropython.html) | MicroPython for the Raspberry Pi Pico 2 W, for programs that run on the board |
@@ -32,16 +33,16 @@ The device also runs a neural network that describes every 4 seconds of signal w
 
 ## What you need
 
-A computer with Bluetooth Low Energy. The Command Center runs on it and shows its page in your browser. Once installed, it needs no account and no internet connection.
+A computer with Bluetooth Low Energy. The Neuroscientific Command Center runs on it as a web page at https://neuroscientific.cc in Chrome or Edge, with nothing to install, or as a program that shows its page in your browser. Neither needs an account, and once installed the program needs no internet connection.
 
 ## Open source
 
-The Command Center, the API, the SDK, the `intomind` library for MicroPython and the open heads are free software under the [GNU Affero General Public License, version 3](https://www.gnu.org/licenses/agpl-3.0.html). For a commercial license, write to contact@intomind.com.
+The Command Center, the Python library, the SDK, the `intomind` library for MicroPython and the open heads are free software under the [GNU Affero General Public License, version 3](https://www.gnu.org/licenses/agpl-3.0.html). For a commercial license, write to contact@intomind.com.
 
 | | |
 |---|---|
 | [github.com/intomind/commandcenter](https://github.com/intomind/commandcenter) | the Command Center |
-| [github.com/intomind/api](https://github.com/intomind/api) | the Python API, `pip install 'intomind[analysis]'` |
+| [github.com/intomind/api](https://github.com/intomind/api) | the Python library, `pip install 'intomind[analysis]'` |
 | [github.com/intomind/sdk](https://github.com/intomind/sdk) | the SDK, `cargo add intomind` and `npm install @intomind/sdk` |
 | [github.com/intomind/micropython](https://github.com/intomind/micropython) | MicroPython for the Raspberry Pi Pico 2 W, with the `intomind` library |
 | [github.com/intomind/eeg-foundation-model-heads](https://github.com/intomind/eeg-foundation-model-heads) | the open heads for the model on the device |

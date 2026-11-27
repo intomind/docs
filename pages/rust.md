@@ -5,7 +5,7 @@ description: The intomind Rust crates for the IntoMind One: a client that works 
 
 # Rust
 
-The `intomind` crate is a client for the IntoMind One that does no input or output of its own. You give it the bytes your Bluetooth stack received, and it returns events and the bytes to send. It works with any Bluetooth library and any async runtime, or none.
+The `intomind` crate is a client for the IntoMind One. Its `Session` does no Bluetooth input or output itself: you give it the bytes your Bluetooth stack received, and it returns events and the bytes to send. So it works with any Bluetooth library and any async runtime, or none.
 
 ```sh
 cargo add intomind
@@ -73,15 +73,18 @@ use intomind::protocol::control::{indicator, mode};
 use intomind::protocol::device_info::capability;
 
 if session.can(capability::LEADOFF) {
-    let command = session.set_leadoff(true)?;
+    let command = session.set_leadoff(true)?;                      // refused on firmware older than 1.4.6
 }
-// Every batch then says whether detection was running, in `batch.leadoff_active`:
-// a lead-off byte of zero is an attached electrode only when it was.
+// Every batch then says whether detection was running, in `batch.leadoff_active`, and
+// `session.leadoff_judged(&batch, row)` whether a row's lead-off is the device's verdict:
+// a lead-off byte of zero is an attached electrode only where both hold.
 let verbose = session.set_indicator(indicator::VERBOSE)?;          // silent, reserved, verbose
 let identify = session.identify(5)?;                               // the status light winks for five seconds
 let name = session.set_name("Ada", "Blue", "IntoMind One")?;       // refused unless it fits 29 bytes
 let synthetic = session.set_mode(mode::SYNTHETIC)?;                // the generated signal
 ```
+
+An IntoMind One whose firmware is older than 1.4.6 cannot check electrode contact: its lead-off detection does not work, and every electrode reads off whether it touches skin or not. On such a device `session.set_leadoff(true)` is refused with `Error::NotCapable("leadoff")` before any command is made, and with detection on no row carries a verdict. `session.set_leadoff(false)` is not refused. From firmware 1.4.6 the device judges each electrode over a block of 0.512 s of samples, and until its first judgment of a stream every bit reads 0. A sample the device loses starts its block over, and each packet carries the bits of its last sample. So in a stream the session started with detection on, no row carries a verdict until a batch whose last sample is the round(0.512 × rate)th or later. The count starts at the stream's first sample, and again at the first sample after a gap or a break before then. `session.judged_from(&batch)` gives the first row of a batch that carries one. Every row of a batch carries its packet's bits, so that is 0 or the batch's number of rows. While detection is on, the device samples at gain 1, and `batch.microvolts` scales each sample by the gain its batch carries.
 
 ## Processing on the device
 
@@ -131,6 +134,12 @@ loop {
 }
 ```
 
+A write is never larger than 244 bytes or the device's own limit, and a link may carry less. Before the transfer starts, give it the largest write your system reports for the link, where above 20, with `transfer.limit_writes(n)`. Where no figure is given, it starts at 244. Tell it a data write the system refused while the link is up with `transfer.write_refused()`. Where it gives true, the transfer starts the file again at the next smaller size, and where it gives false, none remains, and the write's own error ends the transfer.
+
+The file also starts again at a smaller size where a progress check shows the data is not arriving whole: the sizes are 101 bytes and then 20, and `step` asks for an abort and a start before the data. A link that goes down during that abort ends the transfer in the write's own error, or in `transfer.smaller_because()` where a progress check stopped the larger size. Only when 20 fails too does the transfer end in its error. `transfer.largest_write()` is the size a later transfer on the same connection is given with `limit_writes`.
+
+`transfer.progress()` gives a figure after every answer. Show as progress only those the Python library reports: after a progress check that finds the device holding what was sent, after the answer to the start that begins the file again, and before the verdict where the device's answer to the first start says it already holds the whole file. A transfer's errors are in the Python library's words, such as "the device refused to start the transfer: busy".
+
 Then select it with `session.select_head(2)` and turn predictions on with `session.set_predictions(true)`. Heads are trained in [Python](/python.html#the-model).
 
 ## The timebase
@@ -149,7 +158,7 @@ The crates are tested against the protocol's conformance vectors, which the devi
 
 ## Record
 
-The session records as the Python API records: the same four files, the same manifest, and the checksums written last, so a run that dies on the way is never taken for a whole recording. Its clock is the Python API's too. Give each time exchange both of your computer's clocks, read either side of it, and the session fits the device's time against the clock that never steps and holds the fit still while the device streams, so a recording's times never jump.
+The session records as the Python library records: the samples, the manifest, the markers and the checksums, in the same files, with the same manifest. The checksums are written last, so a run that dies on the way is never taken for a whole recording. Its clock is the Python library's too. Give each time exchange both of your computer's clocks, read either side of it, and the session fits the device's time against the clock that never steps. It holds the fit still while the device streams, so a recording's times never jump.
 
 ```rust
 use intomind::capture::record::{Run, Setup};
@@ -161,7 +170,7 @@ let before = HostClocks::now();
 session.on_time_sync_clocks(&answer, before, HostClocks::now())?;
 
 session.arm_recorder();             // then send reset_epoch() and start_stream()
-// Every notification goes to session.on_notification, as before.
+// Every notification goes to session.on_notification, as in Connect and stream.
 // Send stop_stream() at the end.
 let mut run = Run::default();
 run.extra.set("experiment", "my-experiment".into());
@@ -169,11 +178,11 @@ let recordings = Collection::open(Collection::default_dir());
 let manifest = session.save_recording(&recordings, "my-recording", &Setup::default(), &run)?;
 ```
 
-`Setup` declares what no code can discover: the adapter that carried the samples, facts about the hardware such as the mains frequency, and where the electrodes were put. What is not declared is written as unknown. A recording made here names the Rust crates as the software that made it, where one made by the Python API names Python. Everything else is the file the Python API writes from the same session.
+`Setup` declares what no code can discover: the adapter that carried the samples, facts about the hardware such as the mains frequency, and where the electrodes were put. What is not declared is written as unknown. A recording made here names the Rust crates as the software that made it, where one made by the Python library names Python. Everything else is the file the Python library writes from the same session.
 
 ## Recordings and exports
 
-`intomind::capture` reads the recordings the Command Center and the Python API make, and exports them in the same six formats, with the same rules and the same summary. A BDF, EDF, CSV or TSV file exported here is the same file, byte for byte, as one exported from Python, and an NPZ or MATLAB file holds the same arrays.
+`intomind::capture` reads the recordings the Command Center and the Python library make, and exports them in the same six formats, with the same rules and the same summary. A BDF, EDF, CSV or TSV file exported here is the same file, byte for byte, as one exported from Python, and an NPZ or MATLAB file holds the same arrays.
 
 ```rust
 use intomind::capture::{export, recording::Collection};
@@ -186,7 +195,7 @@ let recording = recordings.load("my-recording")?;                       // refus
 let ch1 = recording.uv(0)?;
 ```
 
-`Collection::default_dir()` is the folder the Python API uses. An export with no path goes in `exports` beside it. What every file holds and promises is on [Recordings and files](/files.html).
+`Collection::default_dir()` is the folder the Python library uses. An export with no path goes in `exports` beside it. An error from `intomind::capture` names a label, an export format, or a value a program gave its `Run` or `Setup`, in Rust's spelling. Rust's spelling is text in double quotes as `{:?}` writes a string, `true` and `false`, `null` for a JSON null, a float as `{:?}` writes one, such as `0.5` or `1e308`, a list in brackets and an object in braces. A recording one of whose samples carries no verdict on contact holds `leadoff_judged`, which `recording.leadoff_judged()` gives, and the session's recordings hold it as the Python library's do. What every file holds and promises is on [Recordings and files](/files.html).
 
 ## License
 

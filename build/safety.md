@@ -46,4 +46,4 @@ Store the device dry and charged. The battery drains slowly even while the devic
 
 ## Your recordings
 
-Recordings are written to your own computer. The Command Center and the Python API send nothing over the internet and need no account. A recording of brain activity is personal data, so share one only on purpose.
+Recordings are written to your own computer. The Command Center and the Python library send nothing over the internet and need no account. A recording of brain activity is personal data, so share one only on purpose.

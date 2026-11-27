@@ -11,8 +11,9 @@ IntoMind One is a research grade EEG device that you wear. It streams four chann
 | | |
 |---|---|
 | [The device](https://docs.intomind.com/device.html) | what is in the box, charging, wearing it, the lights, and connecting |
-| [Command Center](https://docs.intomind.com/command-center.html) | the app for seeing the signal, recording, and exporting |
-| [Python](https://docs.intomind.com/python.html) | the API, for scripts, recordings and analysis |
+| [Command Center](https://docs.intomind.com/command-center.html) | the app for seeing the signal, recording, and exporting, as a web page or a program |
+| [Updating](https://docs.intomind.com/updating.html) | updating the device's firmware and model from the Command Center |
+| [Python](https://docs.intomind.com/python.html) | the library, for scripts, recordings and analysis |
 | [Recordings and files](https://docs.intomind.com/files.html) | what a recording is, what each export holds, and the rule versions follow |
 | [Rust](https://docs.intomind.com/rust.html) and [JavaScript](https://docs.intomind.com/javascript.html) | the SDK, for building your own applications |
 | [MicroPython](https://docs.intomind.com/micropython.html) | MicroPython for the Raspberry Pi Pico 2 W, for programs that run on the board |
@@ -31,16 +32,16 @@ The device also runs a neural network that describes every 4 seconds of signal w
 
 ## What you need
 
-A computer with Bluetooth Low Energy. The Command Center runs on it and shows its page in your browser. Once installed, it needs no account and no internet connection.
+A computer with Bluetooth Low Energy. The Neuroscientific Command Center runs on it as a web page at https://neuroscientific.cc in Chrome or Edge, with nothing to install, or as a program that shows its page in your browser. Neither needs an account, and once installed the program needs no internet connection.
 
 ## Open source
 
-The Command Center, the API, the SDK, the `intomind` library for MicroPython and the open heads are free software under the [GNU Affero General Public License, version 3](https://www.gnu.org/licenses/agpl-3.0.html). For a commercial license, write to contact@intomind.com.
+The Command Center, the Python library, the SDK, the `intomind` library for MicroPython and the open heads are free software under the [GNU Affero General Public License, version 3](https://www.gnu.org/licenses/agpl-3.0.html). For a commercial license, write to contact@intomind.com.
 
 | | |
 |---|---|
 | [github.com/intomind/commandcenter](https://github.com/intomind/commandcenter) | the Command Center |
-| [github.com/intomind/api](https://github.com/intomind/api) | the Python API, `pip install 'intomind[analysis]'` |
+| [github.com/intomind/api](https://github.com/intomind/api) | the Python library, `pip install 'intomind[analysis]'` |
 | [github.com/intomind/sdk](https://github.com/intomind/sdk) | the SDK, `cargo add intomind` and `npm install @intomind/sdk` |
 | [github.com/intomind/micropython](https://github.com/intomind/micropython) | MicroPython for the Raspberry Pi Pico 2 W, with the `intomind` library |
 | [github.com/intomind/eeg-foundation-model-heads](https://github.com/intomind/eeg-foundation-model-heads) | the open heads for the model on the device |
@@ -78,7 +79,9 @@ The electrodes must touch skin, not hair. Part the hair where each electrode sit
 
 A noisy channel almost always means poor contact. Lift the device, part the hair again, and press it back down. If every channel is noisy, check the reference electrode.
 
-The Command Center can turn on lead-off detection, which shows which electrodes are in contact with the skin. It passes a very small current through the electrodes, so it stays off until you turn it on.
+From firmware 1.4.6 the Command Center can show which electrodes are in contact with the skin, with a three-second check or with lead-off detection left on. Lead-off detection passes a very small current through the electrodes, so it stays off until you turn it on, and while it is on the device samples at gain 1. The device judges each electrode over 0.512 s of signal. The reference electrode is not judged.
+
+Lead-off detection works from firmware 1.4.6. On older firmware it does not work, and every electrode reads off whether it touches skin or not. On a device with older firmware, the Command Center's page offers no contact check and no contact detection, with or without its program. It says in place of each, with the device's own version: "This device's firmware (1.4.5) cannot check electrode contact. Update it to 1.4.6 or later." [Updating](https://docs.intomind.com/updating.html) says how.
 
 ## The lights
 
@@ -88,14 +91,14 @@ The Command Center can turn on lead-off detection, which shows which electrodes 
 | Charge | yellow, magenta or red | lit only while USB is plugged in: yellow while charging, magenta when full, red when no battery is connected |
 | Status | amber | what the device is doing, in the patterns below |
 
-The status light has three settings: silent, reserved and verbose. The device ships set to reserved and keeps its setting when it is turned off. The Command Center sets it under the device's settings.
+The status light has three settings: silent, reserved and verbose. The device ships set to reserved and keeps its setting when it is turned off. The Command Center sets it in the Signal tab of BCI settings, under Configuration, from Intermediate.
 
 | Pattern | Meaning | Shown in |
 |---|---|---|
 | Lit, with a short dark wink once a second | your software asked this device to identify itself | every setting |
 | Three blinks, then a pause | the ADC failed its check at power on, so the device cannot record | reserved and verbose |
 | Two blinks, then a pause | the battery is below 20 percent, until it reaches 25 percent or USB is plugged in | reserved and verbose |
-| Fast blinking | an update is being written | verbose |
+| Fast blinking | the device is taking a file: new firmware, a model, or a head | verbose |
 | A brief pulse every two seconds | streaming | verbose |
 | Steady | connected | verbose |
 | A short blink once a second | on, and waiting for a computer | verbose |
@@ -140,7 +143,7 @@ The generator was trained with the encoder in the loop, so the first result is p
 
 ## Firmware updates
 
-Firmware updates install over Bluetooth. The device keeps two copies of its firmware, writes an update to the copy it is not running, and runs only firmware signed by IntoMind. If your computer cannot connect after an update, turn the device off and on. If it still cannot connect, turn it off and on once more, and the device returns to the previous firmware.
+Units ship firmware 1.4.6. Firmware updates install over Bluetooth, from the Command Center, which updates the model the same way. [Updating](https://docs.intomind.com/updating.html) says how. The device keeps two copies of its firmware, writes an update to the copy it is not running, and runs only firmware signed by IntoMind. If your computer cannot connect after an update, turn the device off and on. If it still cannot connect, turn it off and on once more, and the device returns to the previous firmware.
 
 ## If something is wrong
 
@@ -153,6 +156,7 @@ Firmware updates install over Bluetooth. The device keeps two copies of its firm
 | It disconnects | Move the computer closer, and away from other devices on the same radio band. |
 | It connects but never answers, or a feature is missing after an update | Remove the device in your computer's Bluetooth settings (on Linux, `bluetoothctl remove` and its address) and connect again. |
 | Three blinks | Turn the device off and on. If it happens again, write to support@intomind.com. |
+| The Command Center says the firmware cannot check electrode contact | Update the firmware to 1.4.6 or later, as [Updating](https://docs.intomind.com/updating.html) says. |
 | The Command Center says another program is listening | Another program on this computer is subscribed to the device, so every packet arrives twice. The copies are dropped and the recording is complete. |
 
 ## Specifications
@@ -180,9 +184,10 @@ The [protocol](https://docs.intomind.com/protocol.html) covers every IntoMind de
 
 | Feature | IntoMind One |
 |---|---|
-| Streaming at three rates and seven gains, the ADC's test signal and shorted inputs, lead-off detection, time sync | yes |
+| Streaming at three rates and seven gains, the ADC's test signal and shorted inputs, time sync | yes |
+| Lead-off detection | yes, from firmware 1.4.6 |
 | Battery and charger state | yes |
-| Signed firmware updates over Bluetooth | yes |
+| Signed firmware and model updates over Bluetooth | yes |
 | The processing chain: read, set, clear, and restore the default | yes |
 | The model: embeddings, heads, predictions, and how often it runs | yes |
 | The status light: its setting, and identify | yes |
@@ -195,28 +200,95 @@ The [protocol](https://docs.intomind.com/protocol.html) covers every IntoMind de
 
 # Command Center
 
-The Command Center is the app for using an IntoMind One from your computer. It runs a small server on your computer and shows its page in your browser, where you connect to the device, watch the signal, record, and export.
+The Neuroscientific Command Center, built by IntoMind, is the app for using an IntoMind One from your computer. It comes two ways: a web page at https://neuroscientific.cc that runs in Chrome or Edge with nothing to install, and a program that runs a small server on your computer and shows its page in your browser. Either way you connect to one device or several, watch the signal, record, and export, and your recordings stay on your computer.
 
 ```sh
 git clone https://github.com/intomind/commandcenter
 cd commandcenter
-pip install 'intomind[analysis]' aiohttp
+pip install 'intomind[analysis]>=1.4.4' aiohttp
 python3 hub.py
 ```
 
-Then open http://localhost:8080. It needs Python 3.11 or newer. The page also works with no device connected, so you can review recordings anywhere. On Linux, `./install-launcher.sh` adds it to your applications.
+Then open http://localhost:8080. It needs Python 3.11 or newer and the `intomind` library 1.4.4 or later. Started on an older library, it ends before it sets anything up and says so, as in "The Command Center needs the intomind library 1.4.4 or later. This computer has 1.4.3." If another program already uses port 8080, it stops at once and says so. The page also works with no device connected, so you can review recordings anywhere. On Linux, `./install-launcher.sh` adds it to your applications. Its icon starts the program on the first Python that has the modules the program needs and an `intomind` library new enough for it. Where none has such a library, it says the program's sentence, and to install the library or set `COMMAND_CENTER_PYTHON` to a Python that has it. Its page links to its own user guide and developer guide.
 
 ## What it does
 
-- Lists the devices it hears and connects only the one you pick. It shows the device's firmware, channels and protocol version.
-- Shows the live signal, and which electrodes are in contact when lead-off detection is on.
-- Records, with markers or with cued protocols such as eyes open and closed, blinks, jaw clenches and eye movements.
+- Lists the IntoMind devices nearby and connects only the ones you pick, one or several, and the program's list puts the one you picked last time first. The Device tab of BCI settings shows the selected device's firmware where the device reports it, from Intermediate its channels, and in Advanced its protocol version where the device reports it.
+- Shows the live signal of every connected device, up to four channels of each, every trace labeled with its device and with its channel's own unit. While contact detection is on, each channel's trace says "contact unknown" until the device first judges its electrodes, and then says whether the channel's electrode is attached or off. The IntoMind One, from firmware 1.4.6, first judges its electrodes 0.512 seconds after its stream starts with detection on, or later where samples were lost before then. A device's detection is on while its Contact detection setting is on and while a contact check runs on it, and the traces of a device whose detection is on say the signal may be distorted.
+- Records, with markers or with cued protocols such as eyes open and closed, blinks, jaw clenches and eye movements, and trains a head on states it cues in turn.
+- Asks where an IntoMind One sits before a run, and every recording from it says so.
 - Reads recordings back, runs analyses on them, and exports them.
-- Selects a head on the device and shows its predictions, sets how often the model runs, and saves the model's embeddings to a file for training heads.
+- Uploads and removes heads, selects a head on the device and shows its predictions, sets how often the model runs, and saves the model's embeddings to a file for training heads.
 - Sets the status light and the device's name, and makes the device identify itself.
-- Says above the trace whenever the signal does not come from the electrodes, and when another program on the computer is also listening to the device.
+- Says above the trace when the selected device's signal does not come from the electrodes, and when another program on the computer is also listening to the selected device. It also says when more than two devices are connected, or when two or more are set to stream above 250 samples per second, a load beyond what [one computer is known to carry](https://docs.intomind.com/device.html#several-devices-at-once). It then says that nothing is refused, so each recording should be watched for gaps.
 
-The page has three levels. Basic shows every setting and lets you change a few everyday ones. Intermediate also lets you change the device's settings and its processing chain, and shows the ADC's registers. Advanced also lets you change the signal source and the analysis settings.
+The page has three levels, Basic, Intermediate and Advanced. Each level shows in BCI settings what is needed at it, and whatever it shows of a setting you can change there, where the device lets it be changed. Basic shows what a first-time user needs. In the Device tab that is the device's name, state, battery and firmware, its name to change, and Identify this device. In the Signal tab it is Check electrode contact and the mains region, in the Model tab the head and predictions on or off, and in the Update tab the update. In Basic, an experiment offers only its everyday settings, such as its length, its repetitions and its trials. Intermediate adds what a person who records changes. In the Device tab it adds the device's hardware, channels, resolution and link, its battery's voltage, Read again and Forget other computers. In the Signal tab it adds the Configuration list, with the gain, the sample rate, contact detection and the light, and the device's processing chain. In the Model tab it adds how often the model works on a window, what the model reads, your slots, Embeddings and your own training. It also offers every setting of an experiment, and shows the window and scale of the traces. Advanced adds what an engineer reads. In the Device tab it adds the device's vendor and protocol and how it started. In the Signal tab it adds the settings a device marks for Advanced, such as the signal source and the bias. In the Model tab it adds what the model is made of and a chain of the model's own. It also shows the filters and parameters of an analysis. It adds the Diagnostics tab, with the device's own diagnostics, each on a device that offers it. They are its ADC's settings read from the registers, the bias output it measured in millivolts, and the kinds of stage its processing chains can be built from. Reading one changes nothing on the device, and the live view pauses while the registers are read. At every level the traces say when the signal is not the electrodes and when contact detection is on.
+
+## Electrode contact
+
+On a device that reports lead-off detection, the Signal tab of BCI settings offers Check electrode contact. The check turns lead-off detection on, streams for three seconds, reads which electrodes the device found attached, and turns detection off again. It reads only the samples after the device's first judgment, 0.512 s in or later.
+
+Contact detection can also be left on as a setting, and each channel's trace then says whether its electrode is attached. It passes a very small current through every electrode, which may distort the signal, so it is off unless you turn it on. While contact detection is on, the IntoMind One samples at gain 1, and a gain chosen meanwhile takes effect when detection goes off.
+
+## Several devices
+
+Add device, shown once a device is connected, connects another device beside those connected. With two or more connected, each is listed at the top of the window, and clicking one selects it: BCI settings then shows its settings, contact and model, and the Experiment panel its position. Every connected device is drawn live. To record from several at once, tick each one in the Experiment panel's list headed "record from, and who wears each", and type who wears it beside it. The experiment runs on all of them together, and each device is saved as its own recording, named by the run and by the device, with who wore it and, under `together`, the names of the recordings made with it. A step's cues go into the recordings of the devices that step records, and a marker you place goes into every recording. When a device's link drops during a run, what that device recorded is saved, marked as ended by a lost link, while the others carry on. A device plugged into USB while it records ends its stream, and its recording is saved complete up to that moment.
+
+Several experiments can run at once, each on its own devices, in its own panel with its own Stop, markers, cue and progress. A run is refused a device that is taking an update, and a device that another run is recording at that moment, because a second recording would restart its sample count.
+
+Recordings made together, by one run, are listed as one group, and clicking the group's heading selects all of them. With several recordings selected, an analysis that takes recordings together runs once on all of them, and the power spectrum runs once as one chart of all of them. Any other analysis runs on each in turn, with every result shown under its recording's name.
+
+## Each device
+
+The Device tab of BCI settings says what a device is doing: connecting, connected and not streaming, streaming, recording, taking an update, restarting for an update, plugged in, or disconnected. It also says which signal it streams when that is not the electrodes. With two or more devices connected, its entry at the top of the window shows the same words when you point at it. Its trace's label says when it is plugged in, taking an update, restarting for one or disconnected, and which signal it streams when that is not the electrodes. Plugged in means an IntoMind device is on [USB power](https://docs.intomind.com/device.html#charging) and so stopped streaming, and its live view starts again by itself when you unplug it, once no run holds it.
+
+Each connected device shows its battery at the top of the window, between its light and its name: a small cell filled to the charge, then the percent, such as 61%, as the device itself last reported it. A device that reports no battery shows none.
+
+For an IntoMind device, the Device tab also says what its battery is doing, when the device measures it: the charge and the charger's state, and from Intermediate the voltage. In Advanced it says which of its two firmware slots it started from, whether the firmware in that slot has confirmed itself or is on trial, why the device last started, and how many times it has started. Read again, from Intermediate, reads all of this from the device once more.
+
+An IntoMind One whose firmware is older than 1.4.6 cannot check electrode contact: its lead-off detection does not work, and every electrode reads off whether it touches skin or not. On such a device the page offers no contact check and no contact detection, with or without the program. In place of each it says, with the device's own version: "This device's firmware (1.4.5) cannot check electrode contact. Update it to 1.4.6 or later." The program, and the page with no program behind it, refuse a contact check there, and contact detection turned on, in the same words, before anything is sent to the device. [Updating](https://docs.intomind.com/updating.html) says how to update the firmware.
+
+Forget other computers has the device forget every computer paired with it except yours, the next time your computer disconnects from it. Each of the others then has to [pair again](https://docs.intomind.com/device.html#connecting) before it can connect. The page asks first, naming the device.
+
+On a device that drives a bias electrode, you can set the bias in the Signal tab of BCI settings, in Advanced: off, on or loop open. [The protocol](https://docs.intomind.com/protocol-1-1.html#165-bias) has the bias off at power on, and the device cannot report it, so the page shows it as unknown until you set it. The recordings list shows the bias a recording's run was set to, where its setup gave one, and no bias where it gave none, as for every recording of an IntoMind One.
+
+From Intermediate, the Model tab of BCI settings says what [the model reads](https://docs.intomind.com/model.html#what-the-model-reads), and you can point it at a source the device offers: the stream as it is or the natural, unfiltered signal. In Advanced, on a device that runs processing chains, you can also point it at a chain of the model's own. The device keeps the choice until it is changed or predictions are turned off.
+
+## Updates
+
+On a device that takes updates, the Update tab of BCI settings shows the [firmware](https://docs.intomind.com/device.html#firmware-updates) the device runs, and the [model](https://docs.intomind.com/model.html#the-weights) on a device with room for one, by its name, such as Mu 171K. Each is shown beside what IntoMind offers at download.intomind.com, or Up to date. What it offers is read when the device connects, and Check again reads it once more. A button appears for each that differs, Update the firmware and Change the model, or Install model where the model on the device does not run, and only that is fetched. A device that does not answer when asked about its model shows no model line, and Check again asks it again. [Updating](https://docs.intomind.com/updating.html) says which device is offered firmware, and the firmware a model change needs. Before the model changes, the page names the heads in your slots that were not trained with the new model, so they won't fit it. Heads come from your own files, from training them in the page, or from [IntoMind's heads](https://docs.intomind.com/model.html#heads-from-intomind) for the model.
+
+Each button runs its whole update on one press, as [Updating](https://docs.intomind.com/updating.html) says. Update the firmware puts the new firmware in both of the device's copies, the one it runs and its backup, so the device restarts twice, and the page connects it again by itself each time. New firmware starts on trial, and if it cannot confirm itself the device goes back to the firmware it ran. Under 5% battery and not plugged in, an update does not start, and the page says to charge the device or plug it in. The page shows each step and its progress, and says how the update ended. When an update stops, the page says what happened, what the device runs and what to press, and where the backup copy does not yet hold the new firmware, the button reads Finish the update. Every stop is also said once in an error notice, except a stop you asked for with Disconnect. From the press until the update ends, the Command Center sends the device nothing but the update and the library's clock check, which waits while a file is being sent. Any other request for it in that time is answered that the device is taking an update. When the device refuses a file, such as one whose security counter is lower than the installed image's, the page says why. When the page cannot read what download.intomind.com offers, it says so and offers nothing until Check again reads it.
+
+## Updating the Command Center
+
+The program looks at download.intomind.com for a newer Command Center when it starts, and again when you open its page and its last look is more than six hours old. When one is available, the page shows a notice that stays, such as "Command Center 1.4.6 is available. This one is 1.4.5.", with Update now and Later. Later, or the notice's close mark, puts it away until the program next starts. The page with no program behind it shows none of this.
+
+Update now is refused while a recording runs or a device takes an update, and the notice says why, as in "A recording is running. Stop it, then update." Otherwise the page says "Updating the Command Center to 1.4.6. This page comes back by itself." The program lets its devices go and ends, and the update fetches the new version from the Command Center's public repository on GitHub and the library it runs on from PyPI, then starts the new version on trial. Once the new version answers, the page comes back and says "The Command Center is now 1.4.6.", and you connect your devices again. If any step fails, the update puts the old version back, with the library it ran on, and starts it. The page says why, as in "Could not update the Command Center: the new version did not start. This one is 1.4.5, as before." Your recordings, your exports and your own files in the Command Center's folder are left as they are.
+
+Started from a terminal while it is being updated, the program says "The Command Center is being updated. It starts by itself when the update is done." and ends. Started from its icon then, it waits up to five minutes for the updated Command Center and opens its window onto it.
+
+## Analyses
+
+An analysis takes the settings its form offers, each a number or one of the choices offered, and a setting left empty takes the analysis's own default. Before the analysis runs, each setting is held to the type and range its entry in the analysis registry gives it. That registry is the Python library's through the program, and the JavaScript package's through the page with no program behind it. The types and ranges are those [Python](https://docs.intomind.com/python.html#analyses) lists: a number is a finite number within its `min`, `above`, `max` and a `below` that is a number, or is its `off` value. A choice is one of the choices its entry offers, whether those are numbers or text. Then each band's low edge, a setting whose `below` names another setting, is held below that setting, each as given or by its default. An analysis of your own is held to the types and ranges its own entry gives. A setting that fails is refused before anything runs, in a sentence that names it in words. A range that depends on the recording's sample rate, an entry's `rate` or `samples`, is checked by the analysis once it has read the recording, and its refusal names each setting in words too.
+
+A number one of the analyses that come with the Command Center could not compute, which the library and the package give as null, shows as a dash in the results. The result of an analysis of your own shows as it came, so a number it could not compute reads null. A sentence that gives a p-value says where it could not be computed. A p-value that could not be computed is never taken as below a threshold, nor a spectral slope that could not be computed as near 0.
+
+In a result of the saccade or blink analysis, each condition's count of the trials kept is followed, where any of its cues were left out, by how many and why: near a gap, with a gap inside, or outside the recording, as in "2 (5 left out: 4 near a gap, 1 with a gap inside)". A condition every cue of which was left out has a row of its own, with a count of 0. Under the table of a jaw result, one line says how many clench cues were left out and why.
+
+## Your own experiments and analyses
+
+```sh
+python3 hub.py --load my_experiments.py --load more_of_mine/
+```
+
+`--load` takes a Python file of your own experiments and analyses, or a folder, whose Python files directly inside it load in name order, and it can be given as many times as you like. Each file runs once at start, before the server starts listening, and what it registers appears in the lists beside the built-in ones, marked as yours. A file that fails to load is reported with its error, and with its line where the error is in that file, nothing it registered is kept, and the program starts anyway. Nothing but the command line loads code. How an experiment and an analysis are written is on the [Python](https://docs.intomind.com/python.html#experiments) page, and the program's own developer guide, at http://localhost:8080/docs/dev while it runs, lists its routes.
+
+## Without the program
+
+The page is one file, and it also works with no program behind it. Served by any web server, over HTTPS or from your own computer, in Chrome or Edge on a computer or in Chrome on Android, it reaches IntoMind devices itself over [Web Bluetooth](https://docs.intomind.com/javascript.html#browsers), through the JavaScript package beside it. On a phone the page is laid out at the phone's width, and an open tab of BCI settings is one column that scrolls. Open https://neuroscientific.cc in Chrome or Edge, press Connect, and pick your device in the browser's list. The page connects to IntoMind One devices over Bluetooth from the browser itself, and connects a device again by itself when its link drops. Recordings are then kept in that browser's storage for the page, on that computer, and leave it only as files you download, and the JavaScript package makes the exports. Your own experiments and analyses load from a JavaScript file you choose at the top of the Experiment panel, a module that imports `@intomind/sdk` and registers with it, as the [JavaScript](https://docs.intomind.com/javascript.html#experiments-and-analyses) page shows. The page says what the file registered or why it failed, and loads nothing from anywhere but that file.
+
+Every refusal reads alike with the program behind the page and without it. Each value it quotes is written one way, whether the Python library wrote it in Python's spelling or the JavaScript package in JavaScript's. That way is text in double quotes, as JSON writes it, a list in brackets, true and false, and none where there is nothing. So no sentence a person reads carries True, False or None.
 
 ## Recordings
 
@@ -232,25 +304,130 @@ Recordings are saved in the `captures` folder inside the Command Center's folder
 | CSV and TSV | text tables |
 | MATLAB | version 7.3 files, every value kept |
 
-Each export reports whether every value came out exactly as recorded, and if not, the largest error in microvolts. A recording whose checksums do not match is not exported. The Command Center uses the Python API's exporters, so a file exported here matches one exported from a script.
+Each export reports whether every value came out exactly as recorded. An export to BDF, EDF, npz or MATLAB also gives the largest error. Beside it, the page gives the recording's LSB, what one count in the recording is worth. An export to CSV or TSV gives the step its values were written to instead. The error, the LSB and the step are in microvolts. A recording whose checksums do not match is not exported. The program uses the Python library's exporters, so a file it exports matches one exported from a script. The page with no program behind it uses the JavaScript package's, which write the same BDF, EDF, CSV and TSV files byte for byte, and the same arrays in npz and MATLAB.
 
 In BDF and EDF every sample stays at the time it was recorded. Where samples were lost, the file fills the hole with a placeholder that repeats the last recorded value and labels it `BAD_ACQ_SKIP`, which MNE reads as a gap, and the page says how many samples it filled. A program that does not know the label shows a hole as a flat line. These files are made of whole blocks of about a second, and the last block is completed after the last sample the same way, so no recorded sample is left out, and the page says how many placeholders that took. What every file holds and promises is on [Recordings and files](https://docs.intomind.com/files.html).
 
-Every format carries electrode contact where detection was on during the recording, and only there, because a reading of "attached" means nothing when nothing was checking. CSV and TSV add a column per channel: 1 where the electrode was off, 0 where it was attached, and empty where detection was off. BDF and EDF label each stretch an electrode was off `BAD_LEADOFF`, which MNE treats as bad. The page says whether contact was checked. A recording made before this was kept says it is not known.
+Every format carries electrode contact where detection was on during the recording and the device had judged contact, and only there, because a reading of "attached" means nothing when nothing was checking. CSV and TSV add a column for each channel the recording's lead-off covers, every channel of an IntoMind One. Each holds 1 where the electrode was off, 0 where it was attached, and empty where detection was off or the device had not yet judged contact. BDF and EDF label each stretch an electrode was off `BAD_LEADOFF`, which MNE treats as bad. The page says whether contact was checked. A recording made before this was kept says it is not known.
+
+On the IntoMind One from firmware 1.4.6, the samples sent before the device's first lead-off judgment of a stream are marked not judged. That judgment comes 0.512 seconds after the stream starts with detection on, or later where samples were lost before then. The program's exports, and the exports the page makes with no program behind it, leave their contact empty instead of calling them attached: CSV and TSV leave the column empty, and BDF and EDF label that stretch `LEADOFF_NOT_JUDGED`.
+
+An IntoMind One whose firmware is older than 1.4.6 cannot check electrode contact. The program's exports of a recording made on that firmware, and the exports the page makes of it with no program behind it, have no contact column in CSV or TSV and no lead-off label in BDF or EDF. The page says the recording's contact was not checked.
+
+## Reporting an issue
+
+Report an issue or request a feature, in the page's footer, opens a card under the header that asks "What went wrong, or what should be added?", for an answer of up to 300 characters. The card has two boxes below, both ticked. "Include my operating system and browser" includes them as the browser names them. "Include my device's firmware and model", there while a device is shown, includes them with the device's product name and hardware version, and never the name you gave the device. Untick either to leave it out. Every error notice has Report this as an issue, which opens the same boxes inside the notice and reports the notice's own words in place of yours.
+
+Nothing is sent until you press Send. The report then goes to IntoMind at feedback.intomind.com, with an id made for it, the Command Center's version, and whether the program serves the page. When it cannot be sent, the page says "Could not send. Try again." and keeps what you typed. Once it is sent, the page says "Sent. Thank you." and "If you share your contact info we may follow up with you. We won't use this data for anything else." You may then give your email and your name, leave "Send me updates on IntoMind products" ticked or untick it, and press Send, or press No thanks.
 
 ## It answers only your computer
 
-The server listens only on your own computer, and it refuses requests from web pages on other sites, so a page you visit cannot reach it. The page loads nothing from the internet.
+The server listens only on your own computer, and it refuses requests from web pages on other sites, so a page you visit cannot reach it. The page loads nothing from the internet. With no program behind it, it reaches download.intomind.com for a device's update, the heads IntoMind offers for the device's model, and the lists that name them. With or without the program, it reaches feedback.intomind.com only when you send a [report](#reporting-an-issue). The program reaches download.intomind.com for the same things, and for whether a newer Command Center is available. It reaches the Command Center's public repository on GitHub and PyPI only on [Update now](#updating-the-command-center).
 
 ## License
 
 Free software under the GNU Affero General Public License, version 3. For a commercial license, write to contact@intomind.com.
 
+<!-- https://docs.intomind.com/updating.html -->
+
+# Updating
+
+The Command Center's web page at https://neuroscientific.cc updates an IntoMind One's firmware and its model over Bluetooth, in Chrome or Edge, from the signed files IntoMind publishes at https://download.intomind.com. The program updates them the same way, from the same files. Units ship firmware 1.4.6.
+
+## What the page shows
+
+Open the page, connect the device, and open the Update tab of BCI settings. On a device that takes updates, the section shows the firmware the device runs, and on a device with room for a model, the model it runs, by its name, such as Mu 171K. Beside each it says what IntoMind offers, such as "Firmware 1.4.5. Firmware 1.4.6 is available." or "Model Mu 171K. Up to date." When the device runs firmware newer than the one offered, it says that. When the model on the device does not run, it says "The model on the device does not run." A device that does not answer when asked about its model shows no model line, and Check again asks it again.
+
+Firmware is offered only to the device it is built for. download.intomind.com lists each device it serves with the hardware versions its firmware is built for, and the Command Center finds the connected device in that list by the hardware version the device reports. For a device the list does not name, or one that reports no hardware version, the section shows the firmware it runs, such as "Firmware 1.4.6.", and says "No update is offered for this device." It has Check again and no button that updates.
+
+The page reads what IntoMind offers when the device connects, and again when you press Check again. When it cannot read it, it says so and asks you to press Check again, as in "Could not read what download.intomind.com offers: the site could not be reached. Press Check again." Where it has no reason to give, it says "Could not read what download.intomind.com offers. Press Check again." No file is fetched until you press a button for it.
+
+## A button for each that differs
+
+The section offers a button only for what differs. When IntoMind offers firmware newer than the device's, the button reads "Update the firmware to 1.4.6". When the device runs a model other than the one offered, it reads "Change the model to Mu 171K", and when the model on the device does not run, "Install model Mu 171K". Only the files for the button you press are fetched.
+
+A model is changed or installed only on firmware 1.4.7 or later. On older firmware the section shows the model's line as usual, with no button for the model. Where download.intomind.com offers the device firmware 1.4.7 or later, it says in the button's place "Update the firmware to 1.4.7 or later first."
+
+Before the model changes, the page reads your head slots from the device. If a head in them was not trained with the new model, and so won't fit it, the page names it and asks whether to go on. Such heads stay in their slots, and nothing is fetched unless you go on. Each head records the encoder it was trained on, as [The model and heads](https://docs.intomind.com/model.html) says. Install model asks nothing first, and recording and streaming work while the model on the device does not run.
+
+## One press does the whole update
+
+Each button runs its whole update with no second press. Under the firmware's button the section says "An update puts the new firmware in both of the device's copies, the one it runs and its backup. The device restarts twice and connects again by itself. Keep it switched on and close by until this says it is done." The Command Center sends the file for the copy the device does not run, the device checks it and restarts into it, and the Command Center then does the same for the other copy. Under the model's button the section says "A model change replaces the model on the device and restarts it once. Your heads stay in their slots."
+
+Before anything is sent, the Command Center reads the device's battery and fetches every file the update needs. Under 5% battery and not plugged in, the update does not start, and the page says "Charge the device above 5%, or plug it in, before updating." A file that cannot be fetched stops the update with nothing sent, as in "Could not fetch firmware 1.4.6 from download.intomind.com: the site could not be reached. Nothing was sent to the device." What the site offers is read again at the press, and when it leaves nothing to update, the update ends with nothing sent, and the section shows what the device runs beside what the site now offers.
+
+While the update runs, the page says each step, such as "Step 1 of 2. Sending firmware 1.4.6 to the device: 42%.", and the device's state reads "Taking an update", or "Restarting for an update" while it restarts. The live view pauses for the update and comes back when it ends. The page then says "Done. The device runs firmware 1.4.6, and its backup copy holds 1.4.6 too." or "Done. The device runs model Mu 171K." A restart selects the device's built-in head again, and when you had selected another, the page says "The device restarted, so its built-in head is selected again. Your heads are still in their slots."
+
+From the press until the update ends, the Command Center sends the device nothing but the update and the library's clock check, which waits while a file is being sent. The device's other controls wait, and any other request for it is answered with its name, such as "Ada's Blue IntoMind One is taking an update. Wait until it ends." Disconnect asks first, and stops the update. Other devices work as before. Opened on its own in a browser, the page asks before it is closed or reloaded during an update, and another tab cannot take the device until the update ends. The buttons wait while a run is recording from the device, and a press while the device is still being set up after it connects waits for that to end.
+
+## After the restart
+
+The page connects to the device again by itself when it is back, and then says whether the device runs what it was sent. What it says follows the firmware the device reports, even when the device does not answer which of its copies it started from. New firmware starts on trial, and the device goes back to the firmware it ran if the new one cannot confirm itself. New weights are checked as the device starts.
+
+If the device is not back within a minute, the page says "The device has not come back yet. Keep it switched on and close by, then press Connect to carry on." Press Connect once it is back, and the update carries on. The device may refuse to start the new firmware, or the request to start it may never reach the device. The page then says, for example, "The device holds firmware 1.4.6 but did not restart into it: the connection to the device dropped. It runs firmware 1.4.5. Press Update the firmware to 1.4.6 to try again." In the second step it says instead that the update is not finished, and in a model change that the model does not run, each with the reason. If the device stays connected and has not restarted into the new firmware, the page says "The device holds firmware 1.4.6 and starts it the next time it is switched on. Switch it off and on, then press Connect to carry on." If it still cannot connect, [Firmware updates](https://docs.intomind.com/device.html#firmware-updates) says what to do.
+
+## When an update stops
+
+When an update stops, the page says what happened, what the device runs, and what to press. Every stop is also said once in an error notice, except a stop you asked for with Disconnect. The same button carries on from what the device holds, as after "The update stopped while firmware 1.4.6 was being sent: the connection to the device dropped. The device runs firmware 1.4.5 as before. Press Update the firmware to 1.4.6 to carry on." An update that stops while the link to the device is still up has the device drop what it holds, so the same button sends the file again from the start.
+
+The Command Center sends a file in writes of up to 244 bytes, and the program in writes no larger than the computer's Bluetooth says the link carries. When the computer refuses a write, or the device's progress checks show that the file is not arriving whole, the Command Center has the device drop what it holds. It then sends the file again from the start, in writes of 101 bytes, and then of 20, in the same press. The percentage counts only what the device's progress checks find it holds, so on a link that does not carry the larger writes whole it stays at 0 until the smaller writes arrive, and never goes up and back down. The page says nothing else of it. A device that holds part of the same file that does not match it is sent the file again the same way. When the file does not arrive whole in writes of 20 bytes either, the update stops, with a reason such as "the file arrived damaged".
+
+When the first copy is done and the backup is not, the page says, for example, "The device runs firmware 1.4.6. The update is not finished: the connection to the device dropped. Press Finish the update." The section then reads "Firmware 1.4.6. The update is not finished: the backup copy does not hold 1.4.6 yet." and its button, "Finish the update", writes the backup copy alone. The Command Center keeps a note of this for that device on that computer, so the button is there the next time the device connects there. Opened on its own in a browser, the page keeps the note in that browser.
+
+When new firmware does not start, the device goes back to the firmware it ran, and the page says "The device went back to firmware 1.4.5: firmware 1.4.6 did not start. Press Update the firmware to 1.4.6 to try again." When the device has not finished starting the firmware it runs, the update does not start, and the page says "The device has not finished starting the firmware it runs. Disconnect it, connect it again, then press the button again."
+
+When a model change stops after the device began writing the model, the model on the device does not run until a model is installed. The page says, for example, "The update stopped while model Mu 171K was being sent: the connection to the device dropped. The model on the device does not run until a model is installed. Recording and streaming work as before. Press Install model Mu 171K."
+
+## What the device refuses
+
+The device checks every file it is sent and refuses one it should not run. The update then stops, and the page gives the device's reason in these words:
+
+| The device refuses a file | The page gives the reason |
+|---|---|
+| whose security counter is lower than the installed image's | "the file is older than the firmware the device accepts" |
+| whose signature is not valid | "the file is not signed by IntoMind" |
+| whose content does not match its hash | "the file arrived damaged" |
+| signed with a key the device does not hold, which it refuses as its first bytes arrive | "the file is not made for this device" |
+
+When the device refuses a file it cannot write to its memory, the page gives the reason "the device could not write to its memory". For a file it refuses while busy with another transfer, the reason is "the device is busy with another transfer". A refused firmware file leaves the device on the firmware it runs, as in "The device refused firmware 1.4.6: the file is not signed by IntoMind. It runs firmware 1.4.5 as before." Before anything is sent, the Command Center itself refuses a file that is not the update it asked for, such as one built for the device's other copy. It says, for example, "Could not fetch firmware 1.4.6 from download.intomind.com. Nothing was sent to the device."
+
+## What the site holds
+
+| Path on https://download.intomind.com | What it holds |
+|---|---|
+| `devices.json` | every device the site serves, the folder its files are in, such as `one` for the IntoMind One, and the hardware versions that folder's firmware is built for |
+| `one/latest.json` | the newest firmware for an IntoMind One, by its version, and the model a One runs, by its name and its id |
+| `one/fw/<version>/app-a.imup` and `one/fw/<version>/app-b.imup` | that firmware, signed, built for each of the device's two copies, in a folder named for the version with dashes for dots, such as `one/fw/1-4-6/` |
+| `model/<name>/weights.imup` | the model's weights, signed, in a folder named for the model's name in lowercase with a hyphen for each space, such as `model/mu-171k/weights.imup` for Mu 171K |
+| `model/<name>/heads.json` | the heads IntoMind offers for that model, each by its name, what it gives, and its file |
+| `model/<name>/head/<file>` | each of those heads, such as `model/mu-171k/head/age.imh`, which the Command Center offers as [The model and heads](https://docs.intomind.com/model.html#heads-from-intomind) says |
+| `commandcenter/latest.json` | the newest Command Center, by its version, and the version of the library it runs on, which an installed Command Center reads as [Command Center](https://docs.intomind.com/command-center.html#updating-the-command-center) says |
+
+`devices.json` is a JSON object with one field, `devices`, a list of the devices the site serves, each with its `name`, its `folder`, and the `hardware` versions its firmware is built for. A hardware version is under one device only.
+
+```json
+{"devices": [{"name": "IntoMind One", "folder": "one", "hardware": ["1.1.7"]}]}
+```
+
+`one/latest.json` is a JSON object with two fields: `firmware`, a version such as 1.4.6, and `model`, the model's `name` and its `id` in 16 hexadecimal digits.
+
+```json
+{"firmware": "1.4.6", "model": {"name": "Mu 171K", "id": "e2f9b60f411f0e73"}}
+```
+
+The model's id is the encoder id a head records. The Command Center compares it with the device's and with each head's, and shows the model by its name.
+
+`model/mu-171k/heads.json` is a JSON object with one field, `heads`, a list of the heads offered for Mu 171K, each with its `name`, what it `gives`, and its `file` in `head/` beside the list. A model with no heads has no such list.
+
+```json
+{"heads": [{"name": "age", "gives": "age, in years", "file": "age.imh"}, {"name": "sex", "gives": "a score, higher for female", "file": "sex.imh"}]}
+```
+
 <!-- https://docs.intomind.com/python.html -->
 
 # Python
 
-The `intomind` package is the Python API for the IntoMind One. It connects to the device, streams its signal, and reads, exports and analyzes recordings. The [Command Center](https://docs.intomind.com/command-center.html) is built on it.
+The `intomind` package is the Python library for the IntoMind One. It connects to one device or several, streams their signal, runs experiments on them, and reads, exports and analyzes recordings. The [Command Center](https://docs.intomind.com/command-center.html) is built on it.
 
 ```sh
 pip install 'intomind[analysis]'
@@ -288,16 +465,122 @@ Each sample carries the device's index (`sample.index`), the device time at whic
 
 The first connection pairs the device with your computer, and later connections reuse the pairing. On Linux the library answers the pairing request itself, so no settings window is needed and a computer without a screen works. If a connection fails because the link could not be secured, the error says what to do.
 
+## Several devices
+
+A `Session` holds every device you connect, in the order connected, and places all of them on one reference point. So two devices' samples taken at the same moment carry the same host time, to within the round trips of each device's clock exchanges.
+
+```python
+from intomind.client import display_names, scan
+from intomind.session import Session
+
+found = await scan()
+names = display_names(found)
+picked = [d for d in found if names[d.address] in ("Ada's IntoMind One", "Ada's Blue IntoMind One")]
+
+session = Session()
+await session.connect(*picked)                 # only the devices you picked
+first, second = session.devices
+
+stop = session.record_to("together.csv")       # every device's samples, as they arrive
+await session.start_all()
+await asyncio.sleep(60)
+await session.disconnect(second)               # the first streams on, into the file too
+await asyncio.sleep(60)
+await session.stop_all()
+stop()                                         # stops writing and closes the file
+await session.close()
+```
+
+The file has one row per sample, with the last four characters of its device's id. It has as many channel columns as the connected device with the most channels has, so a device with fewer channels leaves the columns it lacks empty. The channel columns are headed in microvolts. `record_to` gives back the function that stops writing. Before any device starts, `start_all` refuses by name a device with more channels than the header names.
+
+The library hands every sample to its own consumers, this file and any recording among them, before any callback a program sets, so neither depends on `on_sample`. A program that sets or replaces `on_sample` during a run takes no sample away from the recording, and a callback that raises an exception costs the recording no sample.
+
+## Experiments
+
+An experiment is a recording with a protocol around it: cues spoken aloud, markers, and a manifest that says what was asked. `Session.run` runs any registered experiment, the library's or your own, on the devices you name or on every connected device, and gives back the name of every recording it saved.
+
+```python
+from intomind.experiments import REGISTRY
+
+
+async def show(message):                       # hears what the run says
+    print(message)
+
+found = await scan()                           # the devices nearby, as in Several devices
+names = display_names(found)
+trio = [d for d in found if names[d.address] in ("Ada's IntoMind One", "Ada's Blue IntoMind One", "Bo's IntoMind One")]
+session = Session()
+await session.connect(*trio)                   # the three devices the runs below use
+
+sorted(REGISTRY)                               # baseline, berger, blink, head_training, jaw_clench, protocol, record, saccade
+names = await session.run("berger", {"block": 20, "reps": 8, "settle": 3}, show,
+                          cfgs=[{"subject_id": "S01"}, {"subject_id": "S02"}, {"subject_id": "S03"}])   # who wears each, in the devices' order
+```
+
+`cfgs` is each device's setup, one per device in the run's order: who wears it as `subject_id`, `notes`, and what the instrument was, which land in that device's own manifest. Each device is saved as its own recording, and what every recording of a run says about the run is on [Recordings and files](https://docs.intomind.com/files.html#what-a-run-writes).
+
+Several runs go at once on different devices, each with its own `RunCtx`, so its own Stop, markers and events. A run never touches a device it was not handed.
+
+```python
+import asyncio
+
+from intomind.experiments import RunCtx
+
+first, second, third = session.devices
+rest, work = RunCtx(show), RunCtx(show)
+async with asyncio.TaskGroup() as group:
+    group.create_task(session.run("baseline", {"seconds": 60}, show, devices=first, ctx=rest))
+    group.create_task(session.run("record", {"max_seconds": 600, "markers": "start,end"}, show,
+                                  devices=[second, third], ctx=work))
+    await asyncio.sleep(120)
+    work.stop.set()                            # Stop for the second run alone
+```
+
+An experiment's function is handed `(dev, rec, emit, p, ctx)`. The first is the device itself on a run of one device, and a new list of the devices, in the order named, on a run of several. Then come the run's recorder, a function that hears what it says, its parameters, and the `RunCtx` whose `stop` ends it and whose `marker` stamps an event. Every experiment of the library's takes one device or a list, so your own can hand any group of its devices to them, in turn or at the same time. Each device handed to a step is saved as its own recording.
+
+```python
+from intomind.experiments import TONE_PARAMS, baseline, berger, experiment
+
+
+@experiment("groups", "Alpha blocking on the first two devices beside a rest on the others, then on the others.",
+            [dict(name="block", type="number", default=20),
+             dict(name="reps", type="number", default=8),
+             dict(name="settle", type="number", default=3),
+             dict(name="seconds", type="number", default=60)] + TONE_PARAMS)
+async def groups(dev, rec, emit, p, ctx):
+    async with asyncio.TaskGroup() as group:   # at the same time: a step that fails ends the others
+        a = group.create_task(berger(dev[:2], rec, emit, p, ctx))
+        b = group.create_task(baseline(dev[2:], rec, emit, p, ctx))
+    swapped = await berger(dev[2:], rec, emit, p, ctx)   # in turn: the first two rest unrecorded, streaming only if they were before
+    return a.result() + b.result() + swapped
+
+
+names = await session.run("groups", {"block": 20, "reps": 8, "settle": 3, "seconds": 60}, show)
+```
+
+A step starts the streams of the devices it records that were not running, and stops only those it started. A device another step or another run is recording is refused, in words that name it, before anything is sent to any device of the step. It is refused because a second recording would restart its sample count in the middle of the first. A device whose link is down when a step starts is not recorded, and the step says so and goes on with the others. When one of the library's experiments needs a parameter as a number and the parameter is missing or is not a finite number, the run is refused, in words that name the parameter, before the experiment records anything. A parameter that an experiment does not take is ignored.
+
+Cued experiments speak and play tones through the operating system's own programs: `spd-say` and `aplay` on Linux, `say` and `afplay` on macOS, and Windows PowerShell, through the system's speech synthesizer and sound player, on Windows. Where the program is missing or fails to start, the cue is silent and the recording goes on.
+
+```python
+from intomind import audio
+
+audio.available()                           # the tones, and whether this computer can play one or speak
+```
+
 ## What the device reports
 
 The library holds no table of hardware. What a device can do is what it reports, and a request for anything else is refused before it is sent, with an error that names the missing capability.
 
 ```python
+device = session.devices[0]   # the first device the session holds
 device.info.channels          # 4
 device.info.adc_bits          # 24
 device.info.rates             # the sample rates it offers
 device.can("model")           # True when it reports that capability
 ```
+
+An IntoMind One whose firmware is older than 1.4.6 cannot check electrode contact: its lead-off detection does not work, and every electrode reads off whether it touches skin or not. On such a device `device.set_leadoff(True)` is refused with a RuntimeError before anything is sent to the device, in words that name the device's own version: "This device's firmware (1.4.5) cannot check electrode contact. Update it to 1.4.6 or later." `device.set_leadoff(False)` is not refused. The `leadoff` control of `device.profile()` then has `supported` False, offers only `[False]`, and carries that sentence under `why`, for an application to show in place of a contact check. [Updating](https://docs.intomind.com/updating.html) says how to update the firmware.
 
 ## Processing on the device
 
@@ -329,6 +612,21 @@ regs = await device.converter_registers()   # the ADC's registers, while not str
 regs.describe()                             # its settings, in words
 ```
 
+## Electrode contact
+
+```python
+if device.can("leadoff"):
+    await device.set_leadoff(True)          # while not streaming, and refused on firmware older than 1.4.6
+device.on_sample = lambda dev, s: print(s.leadoff, s.leadoff_active, s.leadoff_judged)
+await device.start()
+await asyncio.sleep(5)
+await device.stop()
+```
+
+Lead-off detection passes a very small current through the electrodes, so it is off until you turn it on, and the device takes the change only while it is not streaming. Every sample says whether detection was running, in `sample.leadoff_active`, and whether its lead-off bits are the device's verdict on contact, in `sample.leadoff_judged`. A lead-off byte of zero is an attached electrode only where both are true.
+
+From firmware 1.4.6 the IntoMind One judges each electrode over a block of 0.512 s of samples, and until its first judgment of a stream every bit reads 0. A sample the device loses starts its block over, and each packet carries the bits of its last sample. So in a stream the library started with detection on, `leadoff_judged` is false until a packet whose last sample is the round(0.512 × rate)th or later. The count starts at the stream's first sample, and again at the first sample after a gap or a break before then. While detection is on, the device samples at gain 1, and each sample is scaled by the gain its packet carries.
+
 ## The synthetic signal
 
 ```python
@@ -340,25 +638,63 @@ Turn embeddings and predictions off first, because the device runs one neural ne
 
 ## The model
 
-This example collects four minutes of embeddings with eyes open and four with eyes closed, trains a head that tells them apart, and runs it on the device.
+This example collects 60 windows of embeddings with eyes open and 60 with eyes closed, trains a head that tells them apart, and runs it on the device. Collecting 60 windows takes at least four minutes.
 
 ```python
 from intomind.model import train_head
 
 await device.start()
-opened = await device.collect_embeddings(60, form="window")    # 60 windows, 4 minutes, eyes open
+opened = await device.collect_embeddings(60, form="window")    # 60 windows, at least 4 minutes, eyes open
 closed = await device.collect_embeddings(60, form="window")    # eyes closed
 
 head = train_head([w.embedding for w in opened + closed],
                   [0] * len(opened) + [1] * len(closed),
                   name="eyes closed", encoder_id=opened[0].encoder_id)
 
+await device.stop()                                            # a head goes on while the device is not streaming
 await device.upload_head(head, slot=2, select=True)
 device.on_prediction = lambda dev, p: print(p.outputs)
 await device.set_predictions(True)
+await device.start()                                           # predictions come with the stream
 ```
 
+A slot is a whole number from 0 to 255. `upload_head`, `select_head`, `remove_head` and `transfer` refuse any other slot, such as 256, 2.0 or True, with `protocol.Invalid` before anything is sent.
+
 [The model and heads](https://docs.intomind.com/model.html) explains embeddings, heads, and how often the model runs.
+
+## Head training
+
+The `head_training` experiment does the collecting, labeling and training in one run. It cues two or more states in turn, `reps` reps in all, and from each rep it keeps up to `rep_length` of the windows the device describes, labeled with the state cued. It leaves out the first two windows of each rep, which may have begun before the cue, and any window with a gap or an electrode off. It then trains a head on the kept windows and, where enough of them can be held out, scores it by heads each trained without one block of the windows and tested on that block.
+
+```python
+names = await session.run("head_training", {"pair": "eyes", "reps": 8, "rep_length": 15}, show)
+```
+
+`pair` names the states: `mental`, relaxed against mental arithmetic, `eyes`, open against closed, `jaw`, relaxed against clenched, or `own`, when `states` holds your own. Your own states are two or more, one to a line as the state's name, a bar, and the words that cue it.
+
+```python
+params = {"pair": "own", "reps": 9, "rep_length": 15,
+          "states": "Song | Hear a song you know in your head.\n"
+                    "Words | Say the alphabet backward in your head.\n"
+                    "Rest | Rest, and think of nothing in particular."}
+names = await session.run("head_training", params, show)
+```
+
+The reps go through the states in order, so two states alternate. With two states the head has one output, which says the second state. With more it has one output for each state, and the state whose output is largest is the one it says. When `pair` is `own`, the run is refused before anything is sent to any device if a line of `states` is not written as a name, a bar and cue words. It is refused the same way if two lines give one name, or if `states` holds fewer than two states. Whatever the pair, the run is refused the same way when `reps` is fewer than the states, which would leave a state never cued, or `rep_length` is below 1, which would keep no window. The refusal says why, naming the line at fault where there is one. The run puts no head on the device. Its `saved` message carries the head, as hex, with its score, or says in `no_head` why there is none. The labeled windows, when any were kept, are saved beside the recording as `name.training.json`, and `device.upload_head` puts the head in the slot you choose. On several devices each rep is cued once, and each device's own windows train its own head.
+
+No head is trained when the link to the device drops, when the run ends on an error, or when no windows were kept or none of one of the states. No head is trained either when no more windows were kept than an embedding has values. The same holds when the windows kept, or those left once a block of them is held out to score the head, do not vary enough to determine a head. `no_head` says which in plain words, and gives any other refusal of `train_head` or `blocked_folds` in the library's words.
+
+The score is `blocked_folds`: how well a head trained on these windows tells their states apart on windows it never saw, for any number of states.
+
+```python
+from intomind.model import blocked_folds
+
+windows, labels = opened + closed, [0] * len(opened) + [1] * len(closed)   # the windows of The model, above
+score = blocked_folds([w.embedding for w in windows], labels)   # labels 0 and 1 for two states, 0, 1 and 2 for three
+score["accuracy"], score["chance"]                               # the share right, and what always guessing the commonest state scores
+```
+
+It cuts the windows into blocks in the order they were collected, so neighboring windows never sit on both sides of a split, and scores each block by a head trained on the others, as the device would score it. It answers `None` when there are too few windows to hold any out.
 
 ## Gaps and repeated packets
 
@@ -377,13 +713,36 @@ When another program on the same computer listens to the device, every packet ar
 ## Where recordings go
 
 ```python
+from pathlib import Path
+
 from intomind import provenance
 
-provenance.use_captures_dir("~/study/captures")
+provenance.use_captures_dir(Path.home() / "study" / "captures")
 provenance.use_site({"mains_hz": 60, "electrode_montage": "four over the forehead"})
 ```
 
 Recordings go to `~/.local/share/intomind/captures` unless `INTOMIND_CAPTURES` or `use_captures_dir` names another folder. `use_site` records facts about where you record. Anything you do not declare is recorded as unknown.
+
+## Game controllers
+
+The library records a game controller beside a device's samples. This works on Linux, where it reads the controller from Linux's input devices. Connect the controller by USB or by its 2.4 GHz dongle, not over Bluetooth, which would make it a second client of your computer's Bluetooth radio. `find_gamepads` lists the gamepads Linux reports, a `Controller` reads one, and an `InputRecorder` keeps the events the controller sends, with the time each happened. When Linux throws away events before they are read, it reports the loss with an event of type EV_SYN and code SYN_DROPPED. The recorder keeps that event as a row, at the time Linux gave it, and counts each such report in `dropped`. The controller then reads every button and axis again from Linux, and gives an event, timed then, for each one whose value changed while events were lost. `pad.poll()` raises the error of a controller that was unplugged, so it never reads as one nobody touches. Give the `InputRecorder` to a recorder's `save` as `inputs`, and the recording holds the events in `name.inputs.npz` and counts them in the manifest's `inputs`, as [Recordings and files](https://docs.intomind.com/files.html#a-recording) says.
+
+```python
+from intomind.controller import Controller, InputRecorder, find_gamepads
+from intomind.experiments import Recorder
+
+rec, inputs = Recorder(), InputRecorder()
+device.on_sample, device.on_packet = rec.on_sample, rec.on_packet
+with Controller(find_gamepads()[0]["event_node"]) as pad:   # the first gamepad Linux lists
+    inputs.add_source(pad)
+    rec.arm(device)                            # armed before the stream starts, so no sample is missed
+    await device.start()
+    for _ in range(600):                       # about a minute
+        inputs.feed(pad.poll())                # every event since the last read, with the time it happened
+        await asyncio.sleep(0.1)
+    await device.stop()
+rec.save(device, "play", {"experiment": "play"}, inputs=inputs)   # name.npz, name.inputs.npz, the manifest and the checksums
+```
 
 ## Exports
 
@@ -395,9 +754,13 @@ export.export("my-recording", "bdf")       # also "edf", "npz", "csv", "tsv" and
 
 Each export reports whether every value came out exactly as recorded, and if not, the largest error in microvolts. A recording whose checksums do not match is refused.
 
-In BDF and EDF, every sample stays at the time it was recorded. Where samples were lost, the file holds one placeholder for each of them, repeating the last recorded value, under a `BAD_ACQ_SKIP` annotation that MNE reads as its own, so MNE leaves the hole out of filtering and returns it as NaN when asked. A reader that does not know the label shows a hole as a flat line. The files are whole blocks of about a second, and the last block is completed after the last sample the same way, so no recorded sample is left out. `export.export` reports how many placeholders it wrote in `samples_filled` and `tail_filled`. What every file holds and promises is on [Recordings and files](https://docs.intomind.com/files.html).
+In BDF and EDF, every sample stays at the time it was recorded. Where samples were lost, the file holds one placeholder for each of them, repeating the last recorded value, under a `BAD_ACQ_SKIP` annotation that MNE reads as its own. So MNE leaves the hole out of filtering and returns it as NaN when asked. A reader that does not know the label shows a hole as a flat line. The files are whole blocks of about a second, and the last block is completed after the last sample the same way, so no recorded sample is left out. `export.export` reports how many placeholders it wrote in `samples_filled` and `tail_filled`. What every file holds and promises is on [Recordings and files](https://docs.intomind.com/files.html).
 
-Lead-off is in every format, and only where the recording says detection was running, because a lead-off status of zero is an attached electrode there and nothing at all anywhere else. CSV and TSV add a `chN_leadoff` column per channel: 1 where the electrode was off, 0 where it was attached, and empty where nothing was checking. BDF and EDF label each stretch an electrode was off `BAD_LEADOFF` and the channel, which MNE treats as bad. NPZ and MATLAB hold the flag itself as `leadoff_active`. Every export reports in `contact` whether contact was checked, and a recording made before the flag was kept reports "not known".
+Lead-off is in every format, and only where the recording says detection was running and the lead-off bits are a judgment of contact, because a lead-off status of zero is an attached electrode there and nothing at all anywhere else. CSV and TSV add a `chN_leadoff` column for each channel the lead-off covers, an IntoMind device's first eight channels, or all of them where it has fewer. Each holds 1 where the electrode was off, 0 where it was attached, and empty where nothing was checking. A recording in which contact was checked nowhere has no such column. BDF and EDF label each stretch an electrode was off `BAD_LEADOFF` and the channel, which MNE treats as bad. NPZ and MATLAB hold the flags themselves as `leadoff_active` and, where the recording has it, `leadoff_judged`. Every export reports in `contact` whether contact was checked, counting a sample as checked only where its bits are a verdict, so a recording that starts before the device's first judgment is "partly checked". A recording made before the flag was kept reports "not known".
+
+On the IntoMind One from firmware 1.4.6, the samples sent before the device's first lead-off judgment of a stream are marked not judged in `leadoff_judged`. That judgment comes 0.512 seconds or more after the stream starts with detection on, or after the last gap or break before it. Every export leaves their lead-off empty instead of calling them attached: CSV and TSV leave the column empty, and BDF and EDF label their stretch `LEADOFF_NOT_JUDGED` where contact was checked elsewhere in the file.
+
+An IntoMind One whose firmware is older than 1.4.6 cannot check electrode contact, as [What the device reports](#what-the-device-reports) says. Where its detection is on all the same, as another program can leave it, the library marks every sample the device sends with detection on as not judged in `leadoff_judged`. A recording from that firmware that holds no `leadoff_judged` is read the same way, from the firmware its manifest names, and `analysis.load` says so in `Capture.repairs`. No export of a recording made on that firmware calls an electrode off: `contact` reports "not checked", CSV and TSV have no lead-off column, and BDF and EDF carry no lead-off label.
 
 ## Analyses
 
@@ -405,6 +768,57 @@ Lead-off is in every format, and only where the recording says detection was run
 analysis.summary("my-recording")           # offset, noise, band power, spectral slope
 analysis.psd_curve("my-recording")         # the power spectrum of every channel
 analysis.berger("my-recording")            # alpha with eyes closed against eyes open
+```
+
+Every spectrum is taken within stretches with no gap and no break, never across one. `summary`, `psd_curve` and `compare` take theirs in segments of `nperseg` samples, 2,048 unless you give another, averaged over each stretch at least one segment and one second long. A recording with no such stretch has the spectrum of its longest stretch, the first where several are as long. Where filtering is asked for, each stretch is filtered and trimmed first. Where no stretch taken then holds a whole segment, the spectrum is that of the longest, in one segment as long as it is. `summary`'s `n_runs` counts the stretches its spectrum was taken from, and its `kept_frac` is the share of the recording's samples they hold. The table that `psd_curve` and `compare` return beside the curves, each channel's median power spectral density from 5 to 45 Hz, is of the same spectrum as the curves, filtered where they are and in the same segments. `berger` compares blocks that start at the recording's events of the conditions closed and open, and `jaw` leaves out a trial whose rest or clench window holds a gap or a break. `saccade` and `blink` filter the whole recording in one pass, the samples on each side of a gap or a break taken as next to each other. They leave out a trial whose samples, from `pre_s` before its cue to `post_s` after it, hold a gap or a break. They also leave out one that begins less than the high-pass's settle time after a gap or a break, or ends less than that before one. The filters run through a gap or a break, so what the signal moved by across it passes through the high-pass as a step, whose response lasts for seconds on both sides and would read as a response to the cue. The settle time is three of the high-pass's time constants, 4.8 s at the default `hp` of 0.1 Hz, and none with the high-pass off. The recording's own first and last samples are not breaks, so a trial of `saccade`, `blink` or `jaw` that ends at the recording's last sample is kept.
+
+The results of `saccade`, `blink` and `jaw` count the trials they left out in `left_out`. It has an entry for each condition the recording holds a cue of: `left`, `right` and `sham` in `saccade`, `blink` and `sham` in `blink`, and `clench` in `jaw`. Each entry has three counts. `gap_inside` counts the trials whose samples hold a gap or a break, or in `jaw` whose rest or clench window holds one. `gap_nearby` counts those within the high-pass's settle time of a gap or a break, and is always 0 in `jaw`, which runs no high-pass. `outside_recording` counts those that run past either end of the recording. Each trial is counted once: as outside the recording where it runs past an end, else as inside where it holds a gap or a break, else as nearby. So after `result = analysis.blink("my-recording")`, `result["left_out"]["blink"]["gap_nearby"]` is how many blink trials were left out for lying within the settle time of a gap or a break. In `saccade` and `blink`, a condition whose trials were all left out is not among the result's `conditions`, and its count is in `left_out` all the same.
+
+Every analysis reads a recording through `analysis.load`, which checks the checksums first. It refuses, with a ValueError, a recording whose counts are not channels by samples, as a file made elsewhere may hold. A recording saved before any sample came loads with no channels and no samples.
+
+Every analysis is registered by name in `analysis.ANALYSES`. Each entry's `params` lists the settings a form offers for the analysis, each with its `name`, its `type` and its `default`, and with the range in which the analysis can use it:
+
+- A `"select"` is one of its `choices`.
+- A `"number"` is a finite number, at least its `min`, above its `above`, at most its `max` and below its `below`, where it has them. A `below` is a number, or the name of another setting of the same analysis, as a band's low edge is below its high edge.
+- A filter's setting, `hp`, `lp` or `notch`, has an `off` value, 0, which turns that filter off, as None does, and which is accepted outside the range.
+- `rate` and `samples` bound a number by the recording's sample rate, so they are checked once the rate is known. A `rate` of `"below half"` is below half the rate, and one of `"at most half"` at most half the rate. A setting whose `rate` is `"lowered"` is taken as 1 Hz below half the rate where it is at or above half the rate. A `samples` bounds a time in seconds: that time multiplied by the rate is at most the largest number a 64-bit float holds and, with its fraction dropped, at least that many samples.
+- A notch's width at half power, its frequency over `notch_q`, is below half the rate as well.
+
+Every analysis but `contact`, whose settings carry no range, refuses a setting outside its range before using it. Each refusal that follows is a ValueError, in words naming the recording, and a refusal of a setting also names the setting and says what it must be. An analysis refuses, in this order, each where it applies:
+
+1. before the recording is read, a setting whose range needs no recording, among them a low edge, `slope_lo`, `lo_hz`, `alpha_lo` or `ref_lo`, that is not below its high edge. `nperseg` and the filter settings come later in this list
+2. for `berger`, `saccade`, `blink` and `jaw`, a recording with no events, and for `berger` one with no event of the condition closed or open, naming the conditions its events have
+3. a recording of fewer than 2 samples, before its rate or any setting that depends on the recording is checked: as too few for a spectrum, or for `saccade` and `blink` with any filter on, as too few to filter. `summary`, `psd_curve` and `compare` also refuse a recording whose longest stretch with no gap and no break holds fewer than 2 samples
+4. a recording whose sample rate cannot be measured, because it states no rate above 0 Hz and the host times of its samples measure none
+5. a setting that counts samples: an `nperseg` that is not a finite number of at least 2, and an `epoch_s`, `pre_s` or `post_s` that is not a finite number of seconds holding at least 1 sample at the recording's rate. It also refuses a `window_s` that is not a finite number of seconds holding at least 32 samples, and any of these times whose samples at that rate are past the largest number a 64-bit float holds. `berger` then refuses a `settle`, the time it leaves out at the start of each block, other than a number of at least 0 s and below the recording's block length
+6. a setting bound by the rate: `berger`'s `alpha_lo` or `ref_lo` that is not below half the rate, and `jaw`'s `lo_hz` that is not below its `hi_hz` as taken at the rate
+7. a high-pass, low-pass or notch, with its `notch_q`, from which no filter can be made at the recording's rate, saying what the setting must be
+8. before filtering, a recording or a stretch of one too short for its filters, naming its samples and the samples and time the filters need
+
+A number an analysis cannot compute is None, which JSON carries as null. In `summary`, each median power spectral density, `psd_5_45`, `psd_60_90`, `psd_100_200` and `psd_60`, is None where the spectrum holds no frequency in its range, and so is each channel's median in the table of `psd_curve` and `compare`. `summary`'s `slope_2_40` is None where fewer than 8 frequencies from `slope_lo` to `slope_hi` Hz, leaving out 7 to 14 Hz, have power above 0. In `saccade`, a condition's `ch1_ch2_corr` is None where either channel's mean response does not vary over the second after the cue, as a flat channel's does not, and `polarity_inverted_left` or `polarity_inverted_right` is then false.
+
+In `berger`'s tests on paired blocks, a difference is a closed block's value less that of the open block paired with it. `cohens_dz` is None where every difference is the same, `p_paired_t` is None where every difference is 0, and `p` is None where the Wilcoxon test gives no p-value. `denominator_artifact` is false where the absolute or the relative `p` is None. `reference_band_ratio`, the reference band's mean power over the closed blocks over that over the open blocks, is None where that is not a finite number, as where the open blocks' mean is 0. An `interpretation`, where there is one, then says the ratio could not be computed. A channel's `slope_2_40` is None where fewer than 8 frequencies from 2 to 40 Hz, leaving out the alpha band widened by 1 Hz at each end, have power above 0.
+
+In `jaw`, a `hi_hz` at or above half the recording's rate is taken as 1 Hz below half the rate, and `lo_hz` is below `hi_hz` both as given and as taken. Each rest window and each clench window lasts `window_s`, which holds at least 32 samples, the fewest a window's power is taken from. A channel's `ratio`, its mean clench power over its mean rest power, is None where that is not a finite number, as where its mean rest power is 0. Such a channel meets `min_ratio` in `power_ratio` where its mean clench power is above 0, and does not where that is 0 too, since power in neither window is no evidence of a clench. A channel's `p` is None where the Wilcoxon test gives no p-value, and such a channel does not count toward `significant`.
+
+The results of `berger`, `saccade`, `blink`, `jaw` and `contact` carry `analysis_version`, which goes up with any change that can alter a reported number.
+
+The `contact` analysis gives each channel its `contact`, the device's own judgment. It is "contact" where the device found the electrode on in at least three quarters of the samples whose contact was checked, and "no contact" where it did not. It is "not checked" where no sample's contact was checked, as where detection was off or the firmware is older than 1.4.6. Its lead-off figures count only those samples. Beside it each channel keeps its DC offset and AC level, with `dc_ok`, `ac_ok` and `verdict` against `dc_min_uv` and `ac_min_uv`, as in every earlier release. A recording that holds no samples has no offset or level to judge: each channel's `dc_uv` and `ac_rms_uv` are None, its `dc_ok` and `ac_ok` false, and its `verdict` "NOT CHECKED (no samples)".
+
+The Command Center runs an analysis on each selected recording separately. An analysis registered with `several=True` is handed the list of the selected recordings' labels instead and runs once on all of them, for whatever compares recordings, such as the devices of one run.
+
+```python
+from intomind.analysis import ANALYSES, load
+
+
+def swing(labels, channel=1):
+    """The largest swing of one channel in each recording, side by side."""
+    uv = [load(label).uv(channel - 1) for label in labels]
+    return dict(labels=labels, channel=channel, swing_uv=[float(x.max() - x.min()) for x in uv])
+
+
+ANALYSES["swing"] = dict(fn=swing, needs_events=False, several=True, doc="The largest swing in each recording.",
+                         params=[dict(name="channel", type="number", default=1)])
 ```
 
 ## Other hardware
@@ -419,7 +833,7 @@ Free software under the GNU Affero General Public License, version 3. For a comm
 
 # Recordings and files
 
-Every recording made with the Command Center, the Python API, the Rust crates or the JavaScript package is kept the same way, and every export follows the same rules, whichever program asked for it. The Rust crates and the JavaScript package read the same recordings and write the same six files, byte for byte or array for array, as [Rust](https://docs.intomind.com/rust.html#recordings-and-exports) and [JavaScript](https://docs.intomind.com/javascript.html#recordings-and-exports) show. This page is the contract: what a recording is, what each file holds, and what will not change.
+Every recording made with the Command Center, the Python library, the Rust crates or the JavaScript package is kept the same way, and every export follows the same rules, whichever program asked for it. The Rust crates and the JavaScript package read the same recordings and export them in the same six formats, byte for byte or array for array, as [Rust](https://docs.intomind.com/rust.html#recordings-and-exports) and [JavaScript](https://docs.intomind.com/javascript.html#recordings-and-exports) show. This page is the contract: what a recording is, what each file holds, and what will not change.
 
 ## A recording
 
@@ -427,17 +841,31 @@ A recording is a set of files that share one name, in the recordings folder (`ca
 
 | File | What it holds |
 |---|---|
-| `name.npz` | The samples, as the converter's own counts for every channel, with each sample's index, device time and host time, and the lead-off byte and gap mark that arrived with it. |
-| `name.meta.json` | The manifest: when the recording was made, the device and its firmware, its settings, the processing chain, whether the signal was measured or generated, where any gaps are, the electrode positions when they were given, and a version number for the manifest itself. |
+| `name.npz` | The samples, as the converter's own counts for every channel, with each sample's index, device time and host time, and the lead-off word and gap mark that arrived with it. |
+| `name.meta.json` | The manifest: when the recording was made, the device and its firmware, its settings, the processing chain, and whether the signal was measured or generated. It also holds where any gaps are, the electrode positions when they were given, and a version number for the manifest itself. |
 | `name.events.json` | The markers placed during the recording, each at its device time. |
-| `name.sha256` | A checksum of every file above, written last. |
+| `name.inputs.npz` | What a game controller sent during the recording: every event, such as a button pressed or a stick moved, with its type, code and value as Linux reports them. It also holds the time each event happened, on the computer's own clock and as host time. Each time Linux reported that it threw away events before they were read, it holds a row of type EV_SYN and code SYN_DROPPED where the loss came. It is written with the samples, only when a controller was recorded and sent something. The manifest's `inputs` counts the rows, even when there were none. |
+| `name.sha256` | A checksum of every file above, written after them. |
+| `name.training.json` | The windows a `head_training` run kept to train a head: each window's embedding, index, rep and label, and the states in the order of their labels. It also holds the head's name and its score, the encoder the embeddings came from, and how many windows the run dropped. The Python library, and so the Command Center's program, writes it after the recording is saved, when the run kept any windows, and the checksums do not cover it. The JavaScript package hands the same text in the run's `saved` message as `training`, and the Command Center's page with no program behind it writes it beside the recording. |
 
 Four things hold for every recording:
 
-- The checksums are written last. A recording without them stopped partway, and no export or analysis treats it as complete.
+- The checksums are written after the files they cover. A recording without them stopped partway, and no export or analysis treats it as complete.
 - A recording is never rewritten. A fact learned later, such as where the electrodes were, is kept in a separate file beside it, so what the instrument recorded and what a person added afterwards stay distinguishable.
 - A manifest field is never renamed, and every older manifest version stays readable. New fields are added and old ones keep their meaning.
-- The samples are the record. Every other file, including every export, is derived from them and can be made again.
+- The samples, the manifest, the markers, a controller's events and the training windows are records of their own. The checksums are made from the files they cover. Every export is made from the samples, the manifest and the markers, and can be made again.
+
+## What a run writes
+
+A recording made by running an experiment, in the Command Center, with `Session.run` in Python or with `DaisyChain.run` in JavaScript, says so in its manifest.
+
+| Field | Meaning |
+|---|---|
+| `run` | which run made it: the experiment's registered name and when the run started, in UTC to the millisecond, the same in every recording of that run |
+| `together` | the names of the other recordings saved at the same moment, one for each other device recorded with it. In a run of a built-in experiment, they are every other recording of the run. In an experiment of your own that hands groups of devices to built-in experiments, they are every other recording of its group |
+| `ended_by_usb` | true when the device ended its stream itself because USB power appeared, so the recording is complete up to that moment and no further |
+| `states` | in a recording made by the `head_training` experiment, one pair for each state, its name and the words that cued it, in the order of the states' labels, from 0 |
+| `inputs` | when a game controller was recorded: how many rows its events file holds, even none, and how many came from buttons and how many from axes. It also holds the seconds from the first to the last, and each controller with its buttons and axes. Its `dropped` counts the times Linux reported that it threw away some of a controller's events before they were read. It counts those reports, not the events lost, and reads 0 unless Linux reported a loss. Each report is a row of its own, counted among the rows and neither among the buttons nor the axes. |
 
 ## Exports
 
@@ -451,13 +879,15 @@ Six formats, one call. Every one refuses a recording whose checksums do not matc
 
 | Format | What it holds |
 |---|---|
-| npz | Microvolts per channel as `ch1_uv` and so on, with each sample's index, device time, host time, lead-off byte and gap mark, and the manifest. Every value as recorded. |
+| npz | Microvolts per channel as `ch1_uv` and so on, with each sample's index, device time, host time, lead-off word and gap mark, and the manifest. Every value as recorded. |
 | csv and tsv | One header row, then one row per sample: `host_time_s`, `device_time`, and a microvolt column per channel. The rows are the samples, in order, and nothing is inserted where samples were lost. Both clocks are there so that a gap shows in the text. |
 | mat | MATLAB version 7.3, which needs `h5py`. The microvolts as `uv`, the manifest as one line of text, and the per-sample arrays. Every value as recorded. |
 | bdf | BDF+, 24 bits per sample. At 24 bits the step is narrower than one converter count on any recording that does not span the whole converter, so the values are what was recorded and the error is measured, not assumed. |
 | edf | EDF+, 16 bits per sample, and therefore lossy by construction. `max_error_uv` says by how much. The step depends on the signal's own range in the file, not on its offset. |
 
 A recording the device generated is marked as generated wherever it goes: the columns are named `ch1_synthetic_uv`, the MATLAB matrix `synthetic_uv`, and the manifest says so.
+
+In BDF and EDF, the header's recording field begins as EDF+ requires. It holds the word `Startdate`, the start date, such as 25-NOV-2026, and the administration, technician and equipment codes, each an X where it is not known. The equipment is the device that made the recording, with an underscore for each space in its name. Words of IntoMind's own follow. They say `SYNTHETIC, not measured:` for a generated signal, the width of the file's samples, with `lossy` where it is narrower than the recording's, the board revision, and the name of the raw record. A board revision the recording does not state, or states as null, is written `unknown`. Where the recording's start cannot be read, the field begins `Startdate X X X`, and the start date and time fields hold 01.01.00 and 00.00.00, since they must hold a date. Each control character in the header or in an annotation is written as a question mark, as a character the format cannot hold is. So every BDF and EDF file opens in EDFbrowser and in other readers that check a file against EDF+.
 
 In a MATLAB file written by 1.4.1 or earlier, the manifest opens as a column of characters. `jsondecode(S.manifest_json(:)')` reads it from a file of any version.
 
@@ -467,9 +897,9 @@ In BDF and EDF, every sample is written at the time it was recorded, counted fro
 
 - **A hole** holds one placeholder for every sample that was lost, so everything after it stays where it belongs, under a `BAD_ACQ_SKIP` annotation over exactly the hole. That is the label MNE gives a hole in its own files: it filters each side of a hole separately, rejects an epoch that overlaps one, and returns the hole as NaN when asked with `get_data(reject_by_annotation="NaN")`. A reader that does not know the label shows a hole as a flat line.
 - **The placeholder** repeats the last recorded value, which is what MNE's own writer puts in the block it completes. These formats hold whole numbers, so NaN cannot be written. A value apart from the signal, such as the lowest number the file can store, is a step thousands of microvolts deep that a filter or a spectrum takes for signal. The last value adds no step and costs no precision, because it is already inside the signal's range.
-- **The last block.** The files are whole blocks of about a second, and the last block is completed after the last sample with the same placeholder under the same label, so no recorded sample and no marker is left out. Before 1.4.1, the samples after the last whole block were left out of the file and counted in `samples_dropped`. That key is still reported, and is now 0.
+- **The last block.** The files are whole blocks of about a second, and the last block is completed after the last sample with the same placeholder under the same label, so no recorded sample and no marker is left out. Before 1.4.1, the samples after the last whole block were left out of the file and counted in `samples_dropped`, which every export from 1.4.1 on reports as 0.
 - **A restart.** A recording whose sample count starts again within its first second begins with samples from before the recording started. The file starts at the restart, and `samples_before_restart` says how many samples were left out. A count that steps back later is a break whose length is not known, and the file is refused rather than given a timeline the recording does not have.
-- **The sample rate** is kept exactly. The device's measured rate is rarely a whole number, and these formats need a whole number of samples per block, so the block's duration carries the remainder.
+- **The sample rate** is kept exactly. The device's measured rate is rarely a whole number, and these formats need a whole number of samples per block, so the block's duration carries the remainder. Each block starts exactly the duration the header states after the one before it, as EDF+ requires of a continuous file.
 - **The range** each signal states in the header is rounded outward, so its lowest and highest samples are never clipped.
 - **Markers** are written as annotations at their recorded times.
 
@@ -487,12 +917,16 @@ What these two exports report, beyond the six things every export reports:
 
 ## Lead-off in files
 
-Lead-off detection reports which electrodes have come off, and it runs only when it is turned on. A lead-off reading of zero means every electrode was attached only while detection ran, so every file carries lead-off only where the recording says detection was running, and says so. On the IntoMind One each channel's bit is its positive electrode.
+Lead-off detection reports which electrodes have come off, and it runs only when it is turned on. A lead-off reading of zero means every electrode was attached only while detection ran and the reading was a judgment of contact, so every file carries lead-off only where the recording says both, and says so. On the IntoMind One each channel's bit is its positive electrode, and no bit stands for the reference electrode.
 
-- npz and mat carry the lead-off byte for every sample and, beside it, whether detection was running at that sample.
-- csv and tsv add a column per channel, `ch1_leadoff` and so on, with 1 where the electrode was off, 0 where it was attached, and empty where nothing was checking. The columns are present only when detection ran somewhere in the recording.
-- bdf and edf label each stretch an electrode was off `BAD_LEADOFF` followed by the channel's label, which MNE treats as bad, and label the part of a recording where detection was off `LEADOFF_NOT_CHECKED`, written only when it ran for the rest.
-- every export reports `contact`: `checked`, `partly checked`, `not checked`, or `not known` for a recording made before the flag was kept. bdf and edf also report `electrode_off_stretches`.
+On the IntoMind One from firmware 1.4.6, the samples sent before the device's first lead-off judgment of a stream are marked not judged. That judgment comes 0.512 seconds after the stream starts with detection on, or later where samples were lost before then. Every export leaves their lead-off empty instead of calling them attached. Until that judgment every bit reads 0, which says neither that an electrode is attached nor that one is off, and the recording holds `leadoff_judged`, one flag per sample, false for each of those samples. While detection is on, the device samples at gain 1, and a recording carries the gain its packets carry, so its microvolts are scaled by gain 1 there.
+
+An IntoMind One whose firmware is older than 1.4.6 cannot check electrode contact: its lead-off detection does not work, and every electrode reads off whether it touches skin or not. No sample taken with detection on carries a verdict, and a recording holds `leadoff_judged` false for each of them. A recording of such firmware that holds no `leadoff_judged` is read the same way, from the firmware its manifest names. No export of a recording made on that firmware calls an electrode off: csv and tsv have no lead-off column, bdf and edf carry no lead-off label, and `contact` is `not checked`.
+
+- npz and mat carry the lead-off word for every sample, a byte on an IntoMind device, and, beside it, whether detection was running at that sample and, where the recording holds it, whether the sample's lead-off bits are a judgment.
+- csv and tsv add a column for each channel the lead-off covers, `ch1_leadoff` and so on: an IntoMind device's first eight channels, or all of them where it has fewer. Each holds 1 where the electrode was off, 0 where it was attached, and empty where nothing was checking or the device had not yet judged contact. The columns are present only when contact was checked somewhere in the recording.
+- bdf and edf label each stretch an electrode was off `BAD_LEADOFF` followed by the channel's label, which MNE treats as bad. They label the part of a recording where detection was off `LEADOFF_NOT_CHECKED` and the part where the device had not yet judged contact `LEADOFF_NOT_JUDGED`. The last two are written only when contact was checked somewhere else in the file.
+- every export reports `contact`: `checked`, `partly checked`, `not checked`, or `not known` for a recording made before the flag was kept. A sample counts as checked where detection was running and its bits are a verdict. So a recording that starts before the device's first judgment is `partly checked`, and one made on firmware older than 1.4.6 is `not checked`, with no lead-off column and no lead-off label. bdf and edf also report `electrode_off_stretches`.
 
 ## Versions
 
@@ -502,7 +936,7 @@ The Python package, the Rust crates and the JavaScript package share one version
 
 # Rust
 
-The `intomind` crate is a client for the IntoMind One that does no input or output of its own. You give it the bytes your Bluetooth stack received, and it returns events and the bytes to send. It works with any Bluetooth library and any async runtime, or none.
+The `intomind` crate is a client for the IntoMind One. Its `Session` does no Bluetooth input or output itself: you give it the bytes your Bluetooth stack received, and it returns events and the bytes to send. So it works with any Bluetooth library and any async runtime, or none.
 
 ```sh
 cargo add intomind
@@ -570,15 +1004,18 @@ use intomind::protocol::control::{indicator, mode};
 use intomind::protocol::device_info::capability;
 
 if session.can(capability::LEADOFF) {
-    let command = session.set_leadoff(true)?;
+    let command = session.set_leadoff(true)?;                      // refused on firmware older than 1.4.6
 }
-// Every batch then says whether detection was running, in `batch.leadoff_active`:
-// a lead-off byte of zero is an attached electrode only when it was.
+// Every batch then says whether detection was running, in `batch.leadoff_active`, and
+// `session.leadoff_judged(&batch, row)` whether a row's lead-off is the device's verdict:
+// a lead-off byte of zero is an attached electrode only where both hold.
 let verbose = session.set_indicator(indicator::VERBOSE)?;          // silent, reserved, verbose
 let identify = session.identify(5)?;                               // the status light winks for five seconds
 let name = session.set_name("Ada", "Blue", "IntoMind One")?;       // refused unless it fits 29 bytes
 let synthetic = session.set_mode(mode::SYNTHETIC)?;                // the generated signal
 ```
+
+An IntoMind One whose firmware is older than 1.4.6 cannot check electrode contact: its lead-off detection does not work, and every electrode reads off whether it touches skin or not. On such a device `session.set_leadoff(true)` is refused with `Error::NotCapable("leadoff")` before any command is made, and with detection on no row carries a verdict. `session.set_leadoff(false)` is not refused. From firmware 1.4.6 the device judges each electrode over a block of 0.512 s of samples, and until its first judgment of a stream every bit reads 0. A sample the device loses starts its block over, and each packet carries the bits of its last sample. So in a stream the session started with detection on, no row carries a verdict until a batch whose last sample is the round(0.512 × rate)th or later. The count starts at the stream's first sample, and again at the first sample after a gap or a break before then. `session.judged_from(&batch)` gives the first row of a batch that carries one. Every row of a batch carries its packet's bits, so that is 0 or the batch's number of rows. While detection is on, the device samples at gain 1, and `batch.microvolts` scales each sample by the gain its batch carries.
 
 ## Processing on the device
 
@@ -628,6 +1065,12 @@ loop {
 }
 ```
 
+A write is never larger than 244 bytes or the device's own limit, and a link may carry less. Before the transfer starts, give it the largest write your system reports for the link, where above 20, with `transfer.limit_writes(n)`. Where no figure is given, it starts at 244. Tell it a data write the system refused while the link is up with `transfer.write_refused()`. Where it gives true, the transfer starts the file again at the next smaller size, and where it gives false, none remains, and the write's own error ends the transfer.
+
+The file also starts again at a smaller size where a progress check shows the data is not arriving whole: the sizes are 101 bytes and then 20, and `step` asks for an abort and a start before the data. A link that goes down during that abort ends the transfer in the write's own error, or in `transfer.smaller_because()` where a progress check stopped the larger size. Only when 20 fails too does the transfer end in its error. `transfer.largest_write()` is the size a later transfer on the same connection is given with `limit_writes`.
+
+`transfer.progress()` gives a figure after every answer. Show as progress only those the Python library reports: after a progress check that finds the device holding what was sent, after the answer to the start that begins the file again, and before the verdict where the device's answer to the first start says it already holds the whole file. A transfer's errors are in the Python library's words, such as "the device refused to start the transfer: busy".
+
 Then select it with `session.select_head(2)` and turn predictions on with `session.set_predictions(true)`. Heads are trained in [Python](https://docs.intomind.com/python.html#the-model).
 
 ## The timebase
@@ -646,7 +1089,7 @@ The crates are tested against the protocol's conformance vectors, which the devi
 
 ## Record
 
-The session records as the Python API records: the same four files, the same manifest, and the checksums written last, so a run that dies on the way is never taken for a whole recording. Its clock is the Python API's too. Give each time exchange both of your computer's clocks, read either side of it, and the session fits the device's time against the clock that never steps and holds the fit still while the device streams, so a recording's times never jump.
+The session records as the Python library records: the samples, the manifest, the markers and the checksums, in the same files, with the same manifest. The checksums are written last, so a run that dies on the way is never taken for a whole recording. Its clock is the Python library's too. Give each time exchange both of your computer's clocks, read either side of it, and the session fits the device's time against the clock that never steps. It holds the fit still while the device streams, so a recording's times never jump.
 
 ```rust
 use intomind::capture::record::{Run, Setup};
@@ -658,7 +1101,7 @@ let before = HostClocks::now();
 session.on_time_sync_clocks(&answer, before, HostClocks::now())?;
 
 session.arm_recorder();             // then send reset_epoch() and start_stream()
-// Every notification goes to session.on_notification, as before.
+// Every notification goes to session.on_notification, as in Connect and stream.
 // Send stop_stream() at the end.
 let mut run = Run::default();
 run.extra.set("experiment", "my-experiment".into());
@@ -666,11 +1109,11 @@ let recordings = Collection::open(Collection::default_dir());
 let manifest = session.save_recording(&recordings, "my-recording", &Setup::default(), &run)?;
 ```
 
-`Setup` declares what no code can discover: the adapter that carried the samples, facts about the hardware such as the mains frequency, and where the electrodes were put. What is not declared is written as unknown. A recording made here names the Rust crates as the software that made it, where one made by the Python API names Python. Everything else is the file the Python API writes from the same session.
+`Setup` declares what no code can discover: the adapter that carried the samples, facts about the hardware such as the mains frequency, and where the electrodes were put. What is not declared is written as unknown. A recording made here names the Rust crates as the software that made it, where one made by the Python library names Python. Everything else is the file the Python library writes from the same session.
 
 ## Recordings and exports
 
-`intomind::capture` reads the recordings the Command Center and the Python API make, and exports them in the same six formats, with the same rules and the same summary. A BDF, EDF, CSV or TSV file exported here is the same file, byte for byte, as one exported from Python, and an NPZ or MATLAB file holds the same arrays.
+`intomind::capture` reads the recordings the Command Center and the Python library make, and exports them in the same six formats, with the same rules and the same summary. A BDF, EDF, CSV or TSV file exported here is the same file, byte for byte, as one exported from Python, and an NPZ or MATLAB file holds the same arrays.
 
 ```rust
 use intomind::capture::{export, recording::Collection};
@@ -683,7 +1126,7 @@ let recording = recordings.load("my-recording")?;                       // refus
 let ch1 = recording.uv(0)?;
 ```
 
-`Collection::default_dir()` is the folder the Python API uses. An export with no path goes in `exports` beside it. What every file holds and promises is on [Recordings and files](https://docs.intomind.com/files.html).
+`Collection::default_dir()` is the folder the Python library uses. An export with no path goes in `exports` beside it. An error from `intomind::capture` names a label, an export format, or a value a program gave its `Run` or `Setup`, in Rust's spelling. Rust's spelling is text in double quotes as `{:?}` writes a string, `true` and `false`, `null` for a JSON null, a float as `{:?}` writes one, such as `0.5` or `1e308`, a list in brackets and an object in braces. A recording one of whose samples carries no verdict on contact holds `leadoff_judged`, which `recording.leadoff_judged()` gives, and the session's recordings hold it as the Python library's do. What every file holds and promises is on [Recordings and files](https://docs.intomind.com/files.html).
 
 ## License
 
@@ -729,7 +1172,17 @@ document.querySelector("#connect")?.addEventListener("click", async () => {
 
 `requestAndConnect` must run from a click, on a page served over HTTPS or from `localhost`. The first connection pairs the device. `link.info` is what the device reported when it connected, and scaling a sample to microvolts needs it. Each batch carries the index and device time of its first sample, and a gap is announced before the batch that follows it.
 
-Every batch says whether lead-off detection was running, in `batch.leadoffActive`, because a lead-off byte of zero is an attached electrode only when it was.
+Every batch says whether lead-off detection was running, in `batch.leadoffActive`, and from which row its lead-off bits are a judgment of contact, in `batch.judgedFrom`, which `batch.leadoffJudged(row)` answers for one row. It says both because a lead-off byte of zero is an attached electrode only where detection was running and the bits are a judgment. On the IntoMind One from firmware 1.4.6, the rows of a stream the session started with detection on are not judged until the device's first lead-off judgment of the stream. That comes 0.512 seconds after the stream starts, or later where samples were lost before then, since a sample the device loses starts its 0.512 seconds over. Every row of a batch carries its packet's bits, so `judgedFrom` is 0 or the batch's length. While detection is on, the device samples at gain 1, and `batch.microvolts` scales each sample by the gain its batch carries.
+
+A program hears that a link dropped through the `onDisconnect` it gives when connecting. Nothing connects again by itself: `link.connect()` connects the same connection again, with its session and its listeners kept, and starts nothing on the device. Before it subscribes to each characteristic the device notifies on, the connection ends any subscription the browser still holds to it, so a device that restarted or dropped out is heard again once it is connected again.
+
+```ts
+import { requestAndConnect } from "@intomind/sdk";
+
+const link = await requestAndConnect({ onDisconnect: () => console.log("the link dropped") });   // hears every drop
+link.onUsbStop = (connection) => console.log("USB was plugged in, so the stream ended");       // called each time USB power ends a stream
+await link.connect();                                   // the same connection again, its listeners and session kept
+```
 
 ## Events
 
@@ -744,7 +1197,7 @@ Every batch says whether lead-off detection was running, in `batch.leadoffActive
 
 ## Commands
 
-`link.request` sends a command and waits for the device's answer. A command for something the device does not report is refused before it is sent.
+`link.request` sends a command and waits for the device's answer. A command for something the device does not report is refused before it is sent. When the device does not answer in time, to a control request, an exchange with its update service, or a progress check asked for the last time, the package throws `Unanswered`. It is not a `SessionError`, so it is told apart from a refusal, a link that is down, or a write the system turned away, each of which keeps its own class, and its message says what went unanswered.
 
 ```ts
 import { protocol as P } from "@intomind/sdk";
@@ -760,9 +1213,11 @@ await link.request(s.setMode("synthetic"));             // the generated signal,
 
 A stream started while USB is plugged in answers status 7: the device does not stream from its electrodes on USB power.
 
+An IntoMind One whose firmware is older than 1.4.6 cannot check electrode contact: its lead-off detection does not work, and every electrode reads off whether it touches skin or not. On such a device `setLeadoff(true)`, on a connection or on its session, is refused with a `SessionError` before anything is sent to the device. Its message ends in words that name the device's own version: "This device's firmware (1.4.5) cannot check electrode contact. Update it to 1.4.6 or later." `setLeadoff(false)` is not refused. The `leadoff` control of `link.session.profile()` then has `supported` false and `options` `[false]`, and carries that sentence under `why`, for an application to show in place of a contact check.
+
 ## Run your own head
 
-Train a head in [Python](https://docs.intomind.com/python.html#the-model), then upload it from a page.
+Train a head in [Python](https://docs.intomind.com/python.html#the-model) or with this package, as shown below, then upload it from a page.
 
 ```ts
 import { Transfer } from "@intomind/sdk";
@@ -772,6 +1227,32 @@ await link.transfer(transfer, blob, ({ taken, total }) => console.log(`${taken} 
 await link.request(link.session.selectHead(2));
 await link.request(link.session.setPredictions(true));
 ```
+
+A slot is a whole number from 0 to 255. `Transfer.head`, `link.uploadHead`, and the connection's and the session's `selectHead` and `removeHead` refuse any other with `Invalid` before anything is sent.
+
+A browser does not say how large a write its link carries, so `link.transfer` starts at 244 bytes. When the browser refuses a write while the link is up, or a progress check shows the data is not arriving whole, the device is told to drop what it holds. The file then starts again at 101 bytes, and then at 20. The progress callback hears the device's count after each progress check that finds the device holding what was sent, and when the file starts again, so the count goes back to where the device is. Only when 20 fails too does the transfer end in its error. A later transfer on the same connection starts at the size the last one finished at. A transfer that stops while the link is up tells the device to drop what it holds, with ABORT, and waits up to five seconds for its answer before it throws.
+
+A program that drives a `Transfer` itself tells it the largest write its system reports, where above 20, with `limitWrites(n)`, and a data write the system refused with `writeRefused()`. A link that goes down while the file starts again ends the transfer in the write's own error, or in `smallerBecause` where a progress check stopped the larger size. `largestWrite` is the size a later transfer on the same connection is given.
+
+A transfer's errors are in the Python library's words. A refused request says what was asked, as in "the device refused to start the transfer: busy". A finish the device refuses with a status and no verdict throws `Refused` with that status. A checksum that still does not match at the smallest size says, for example, "the device's checksum over 4096 bytes is 0x1a2b3c4d and ours is 0x0badf00d".
+
+Firmware and model weights, which IntoMind signs, go the same way with `Transfer.app` and `Transfer.weights`. `await link.activate()` then puts the verified image in force, as the Python library's `activate` does. It waits five seconds for the device's answer and resolves only on an answer of ok. It throws `Refused` with the device's status when the device refuses, and `Unanswered` when no answer comes in that time, a link that drops first among them.
+
+The package trains a head as the Python library does, from the embeddings the device sends, and scores it the same way.
+
+```ts
+import { blockedFolds, trainHead } from "@intomind/sdk/model";
+
+const windows = await link.collectEmbeddings(60);                   // while streaming: 60 windows, at least 4 minutes at a model interval of 0
+const labels = windows.map((_w, i) => (i < 30 ? 0 : 1));            // the first half one state, the rest the other
+const rows = windows.map((w) => w.embedding ?? []);                 // every window carries one: the form asked for was "window"
+const encoderId = windows[0]?.encoderId ?? null;                   // the encoder the windows came from
+const head = trainHead(rows, labels, { name: "focus", encoderId });
+const score = blockedFolds(rows, labels);                           // on windows it never saw, or null with too few
+await link.uploadHead(head, 2, { select: true });
+```
+
+`blockedFolds` takes one label for each window, a whole number from 0 to one less than the number of states, for two states or more. It scores a head for two states by whether its one output is above one half, and a head for more states, which has one output for each, by which output is largest. The `head_training` experiment collects the windows, labels them, trains a head and scores it in one run, as in [Python](https://docs.intomind.com/python.html#head-training), with the same `pair`, `reps` and `rep_length`. It also has the same `states`, your own states one to a line as the name, a bar and the cue words, when `pair` is `own`. It refuses before anything is sent what the library refuses, fewer `reps` than states and a `rep_length` below 1 among them. The run puts no head on the device. Its `saved` message carries the head, as hex, with its score, or says in `no_head` why there is none, for the reasons and in the words [Python](https://docs.intomind.com/python.html#head-training) gives. Its `training` holds the labeled windows as the text the Python library writes to `name.training.json`, or null where no window was kept, and the package writes no file of it. `link.uploadHead` puts a head in the slot you choose.
 
 ## Browsers
 
@@ -796,7 +1277,7 @@ The package is tested against the protocol's conformance vectors, which the devi
 
 ## Record
 
-The session records as the Python API records: the same four files, the same manifest, and the checksums written last, so a run that dies on the way is never taken for a whole recording. Its clock is the Python API's too. `link.timeSync()` reads both of your computer's clocks either side of each exchange, and the session fits the device's time against the clock that never steps and holds the fit still while the device streams, so a recording's times never jump.
+The session records as the Python library records: the samples, the manifest, the markers and the checksums, in the same files, with the same manifest. The checksums are written last, so a run that dies on the way is never taken for a whole recording. Its clock is the Python library's too. `link.timeSync()` reads both of your computer's clocks either side of each exchange, and the session fits the device's time against the clock that never steps and holds the fit still while the device streams, so a recording's times never jump.
 
 ```ts
 for (let i = 0; i < 5; i++) await link.timeSync();   // a few exchanges before the stream
@@ -804,39 +1285,157 @@ for (let i = 0; i < 5; i++) await link.timeSync();   // a few exchanges before t
 link.session.armRecorder();
 await link.request(link.session.resetEpoch());
 await link.request(link.session.startStream());
-// the batches arrive as before
+// the batches arrive as in Connect and stream
 await link.request(link.session.stopStream());
 
 const saved = link.session.saveRecording("my-recording", {}, { extra: { experiment: "my-experiment" } });
 // saved.files holds each file's name and bytes: the npz, the manifest and the checksums
 ```
 
-The second argument declares what no code can discover: the adapter that carried the samples, facts about the hardware such as the mains frequency, and where the electrodes were put. What is not declared is written as unknown. A recording made here names the JavaScript package as the software that made it. Everything else is the file the Python API writes from the same session.
+The second argument declares what no code can discover: the adapter that carried the samples, facts about the hardware such as the mains frequency, and where the electrodes were put. What is not declared is written as unknown. A recording made here names the JavaScript package as the software that made it. Everything else is the file the Python library writes from the same session.
 
-In Node, give each time exchange both clocks yourself, read with `hostClocks()` from `@intomind/sdk/capture` either side of it, to `session.onTimeSyncClocks(answer, before, after)`. `writeRecording(defaultDir(), saved)` from `@intomind/sdk/capture/node` puts the files in the folder the Python API uses.
+In Node, give each time exchange both clocks yourself, read with `hostClocks()` from `@intomind/sdk/capture` either side of it, to `session.onTimeSyncClocks(answer, before, after)`. `writeRecording(defaultDir(), saved)` from `@intomind/sdk/capture/node` puts the files in the folder the Python library uses.
+
+## Several devices
+
+A `DaisyChain` is this package's counterpart of the Python library's `Session`. It holds the devices a person picked, in the order connected, and places every one on the chain's one reference point. So two devices' samples taken at the same moment carry the same host time, to within the round trips of each device's clock exchanges.
+
+```ts
+import { DaisyChain, requestDevice } from "@intomind/sdk";
+
+const chain = new DaisyChain();
+document.querySelector("#add")?.addEventListener("click", async () => {
+  await chain.connect(await requestDevice());           // one more device, beside the others
+});
+```
+
+```ts
+import { Connection, experiments } from "@intomind/sdk";
+
+const show = (message: experiments.Message) => console.log(message);   // hears what a run says
+const [first, second, third] = chain.devices;
+if (!first || !second || !third) throw new Error("connect three devices first");
+for (const device of chain.devices) if (device instanceof Connection) await device.calibrateClock();
+
+const parts: Uint8Array[] = [];
+const stop = chain.recordTo((chunk) => parts.push(chunk));   // every device's samples, the file record_to writes in Python
+await chain.startAll();
+// ...
+await chain.stopAll();
+stop();                                                       // stops writing
+
+const names = await chain.run("berger", { block: 20, reps: 8, settle: 3 }, show,
+                              { cfgs: [{ subject_id: "S01" }, { subject_id: "S02" }, { subject_id: "S03" }] });
+
+const rest = new experiments.RunCtx(show);                    // two runs at once, each with its own Stop and markers
+const work = new experiments.RunCtx(show);
+const saved = (await Promise.all([
+  chain.run("baseline", { seconds: 60 }, show, { devices: first, ctx: rest }),
+  chain.run("record", { max_seconds: 600, markers: "start,end" }, show, { devices: [second, third], ctx: work }),
+])).flat();
+// work.stop.set() ends the second run alone
+
+await chain.disconnect(third);                                // the others carry on
+```
+
+`run` runs any registered experiment, the package's or your own, on the devices named, one device or any collection of them, or on every device of the chain when none is named. It gives back the name of every recording it saved. `recordTo` hands the samples of every device `startAll` starts to `write`, in the columns the Python library's `record_to` writes, and gives back the function that stops writing. Before any device starts, `startAll` refuses a device with more channels than the header names. `disconnect` lets one device go while the others carry on. What a step does to a device, what a run and a step refuse, and what each device's setup in `cfgs` is are the Python library's, under its [experiments](https://docs.intomind.com/python.html#experiments). JavaScript cannot end a promise from outside, so a step that fails does not end the others beside it as a Python task group does. The experiment's own code ends them by setting the run's Stop, `ctx.stop.set()`, and each saves what it recorded.
+
+## Experiments and analyses
+
+An experiment's function is handed the device itself on a run of one device and a new array of the devices, in the order named, on a run of several, then `emit`, its parameters and `ctx`. It gives back the names of the recordings it made. Every experiment of the package's takes one device or several, so yours can hand groups of them on, in turn or at the same time, passing on the `emit` and `ctx` it was handed.
+
+```ts
+import { experiments } from "@intomind/sdk";
+
+const berger = experiments.REGISTRY.get("berger")!.fn;
+const baseline = experiments.REGISTRY.get("baseline")!.fn;
+experiments.experiment("groups", "Alpha blocking on two devices beside a resting group.",
+  [{ name: "block", type: "number", default: 20 }, { name: "reps", type: "number", default: 8 },
+   { name: "settle", type: "number", default: 3 }, { name: "seconds", type: "number", default: 60 },
+   ...experiments.TONE_PARAMS],
+  async (dev, emit, p, ctx) => {
+    const all = Array.isArray(dev) ? dev : [dev];                          // a run of one device hands the device itself
+    const rest = all.slice(2);                                             // the resting group, none on a run of one or two
+    const [x, y] = await Promise.all([berger(all.slice(0, 2), emit, p, ctx), rest.length > 0 ? baseline(rest, emit, p, ctx) : []]);
+    return [...x, ...y];
+  });
+```
+
+An experiment of your own that cues trials, one cue a trial with a rest before each, is built from `experiments.cuedTrials`, the step the package's blink and jaw clench experiments use. `experiments.label(ctx, prefix)` names its recording as the package's experiments name theirs. The name is the prefix, the bias mode the run's setup gives under `bias`, `g` and the gain, and the local date and time as `YYYYMMDD-HHMMSS`, joined by underscores, with `na` for a bias mode or a gain the setup does not give. The trials run in the order given, which the recording keeps as `order`, so shuffle them first with a fixed seed of your own.
+
+```ts
+import { capture, experiments } from "@intomind/sdk";
+
+experiments.experiment(
+  "my_protocol",
+  "One line describing what it measures.",
+  [
+    { name: "trials", type: "number", default: 20 },
+    { name: "hold_s", type: "number", default: 2.0 },
+    { name: "note", type: "text", default: "" },
+    ...experiments.TONE_PARAMS,
+  ],
+  async (dev, emit, p, ctx) => {
+    const conds = Array.from({ length: Math.floor(Number(p.trials) / 2) }, () => ["go", "sham"]).flat();
+    shuffle(conds, 1234);                    // your own shuffle, with a fixed seed, so the order can be told again
+    return experiments.cuedTrials(dev, emit, p, ctx, {
+      label: experiments.label(ctx, "my"),
+      conds,
+      texts: { go: "Do the thing", sham: "Stay still" },
+      restText: "Rest",
+      holdS: Number(p.hold_s),
+      restS: 3.0,
+      intro: "My protocol. Do the thing when told, rest when told.",
+      extra: capture.fromPlain({ experiment: "my_protocol" }),
+    });
+  },
+  { prereg: { name: "my_protocol", window_s: 1.0, min_ratio: 5.0 } },
+);
+```
+
+`analysis.ANALYSES` holds every analysis by name, the package's own and any you add, and the Command Center runs one on each selected recording separately. One registered with `several: true` is handed the list of the selected recordings' labels instead and runs once on all of them. `analysis.events` places a recording's cues on the same timeline as its samples: each event's `host_time` is the aligned instant where the event could be aligned, and otherwise the time it was stamped with, with `aligned` false. `analysis.inputs` does the same for the controller events a recording has beside it, when it has any. The package's own analyses are the library's, with the same parameters, each with the same type and range in its entry's `params`, and the same report, key for key, at the same `analysis_version`, 16. They take every spectrum as [Python](https://docs.intomind.com/python.html#analyses) says, never across a gap or a break, and give null for a number they cannot compute, as the library gives None. They refuse a recording or a setting the library refuses, in the same order and in the library's words, with a `CaptureError`. Such a refusal writes a value a program passed as JavaScript writes it, such as `null`, `true`, `NaN`, `Infinity`, `"text"`, `[1]` and `{"a": 1}`.
+
+```ts
+import { analysis, capture } from "@intomind/sdk";
+
+const cues = analysis.events(recordings, "berger_20260101-102030");       // on the same timeline as the samples
+const presses = analysis.inputs(recordings, "berger_20260101-102030");    // a controller's events, when the recording has them
+
+analysis.ANALYSES.set("cue_count", {
+  fn: (recordings: capture.Collection, labels: readonly string[]) =>
+    capture.fromPlain({ cues: labels.map((label) => analysis.events(recordings, label).length) }),
+  needsEvents: true, doc: "How many cues each recording holds.", params: [], several: true,
+});
+```
+
+The results of `saccade`, `blink` and `jaw` count the trials they left out in `left_out`, as [Python](https://docs.intomind.com/python.html#analyses) says. It has an entry for each condition the recording holds a cue of, each with the counts `gap_inside`, `gap_nearby` and `outside_recording`. A condition of `saccade` or `blink` whose trials were all left out is not among the result's `conditions`, and its count is in `left_out` all the same. `capture.toPlain` gives a result as plain JavaScript, so for a `blink` result, `result.left_out.blink.gap_nearby` is how many blink trials were left out for lying within the high-pass's settle time of a gap or a break.
 
 ## Recordings and exports
 
-`@intomind/sdk/capture` reads the recordings the Command Center and the Python API make, and exports them in the same six formats, with the same rules and the same summary. A BDF, EDF, CSV or TSV file exported here is the same file, byte for byte, as one exported from Python, and an NPZ or MATLAB file holds the same arrays. It reads and writes bytes, so it runs in a browser, with the files from a file picker or a download.
+`@intomind/sdk/capture` reads the recordings the Command Center and the Python library make, and exports them in the same six formats, with the same rules and the same summary. A BDF, EDF, CSV or TSV file exported here is the same file, byte for byte, as one exported from Python, and an NPZ or MATLAB file holds the same arrays. It reads and writes bytes, so it runs in a browser, with the files from a file picker or a download.
 
 ```ts
 import { Collection, exportRecording } from "@intomind/sdk/capture";
 
 const recordings = new Collection(files);                        // file name -> bytes
 const bdf = exportRecording(recordings, "my-recording", "bdf");  // also "edf", "npz", "csv", "tsv" and "mat"
-// bdf.bytes is the file, and bdf.summary what the Python API reports for it
+// bdf.bytes is the file, and bdf.summary what the Python library reports for it
 ```
 
-In Node, `@intomind/sdk/capture/node` reads a folder and writes the export where the Python API would.
+Lead-off is in every format, and only where the recording says detection was running and the lead-off bits are a judgment of contact. CSV and TSV add a `chN_leadoff` column for each channel the lead-off covers, an IntoMind device's first eight channels, or all of them where it has fewer. Each holds 1 where the electrode was off, 0 where it was attached, and empty where nothing was checking. A recording in which contact was checked nowhere has no such column. Every export reports in `contact` whether contact was checked.
+
+An IntoMind One whose firmware is older than 1.4.6 cannot check electrode contact, as [Commands](#commands) says. Where its detection is on all the same, as another program can leave it, no row of its batches with detection on is a judgment of contact. Its recording then marks every sample sent with detection on as not judged in `leadoff_judged`. A recording from that firmware that holds no `leadoff_judged` is read the same way, from the firmware its manifest names, and the recording `Collection.load` gives says so in `repairs`. No export of a recording made on that firmware calls an electrode off: `contact` reports "not checked", CSV and TSV have no lead-off column, and BDF and EDF carry no lead-off label.
+
+In Node, `@intomind/sdk/capture/node` reads a folder and writes the export where the Python library would.
 
 ```ts
 import { defaultDir, exportToFile, openCollection } from "@intomind/sdk/capture/node";
 
-const summary = exportToFile(defaultDir(), "my-recording", "bdf");  // the folder the Python API uses
+const summary = exportToFile(defaultDir(), "my-recording", "bdf");  // the folder the Python library uses
 const recording = openCollection().load("my-recording");            // refused if its checksums do not match
 ```
 
-What every file holds and promises is on [Recordings and files](https://docs.intomind.com/files.html).
+A recording one of whose samples carries no verdict on contact holds `leadoff_judged`, which a `Recording` gives as `leadoffJudged`, and the session's recordings hold it as the Python library's do. What every file holds and promises is on [Recordings and files](https://docs.intomind.com/files.html).
 
 ## License
 
@@ -954,9 +1553,13 @@ A head is weights, never code. The device does not run code you send it.
 
 ## What ships
 
-Every IntoMind One carries three open heads. Age is built into the model and selected when the device starts. Sex is in slot 1, one of the four slots that are yours. The reconstruction head is built into the model, where the device uses it for the [synthetic signal](https://docs.intomind.com/device.html#the-synthetic-signal).
+Every IntoMind One carries three open heads. Age ships inside the model file, in slot 0, and is selected when the device starts. Sex is in slot 1. Slots 1 to 4 are yours and take any head. The reconstruction head is built into the model, where the device uses it for the [synthetic signal](https://docs.intomind.com/device.html#the-synthetic-signal).
 
 Age and sex show what an embedding carries. They are not useful predictors of either. The heads and how they were measured are published at [github.com/intomind/eeg-foundation-model-heads](https://github.com/intomind/eeg-foundation-model-heads).
+
+## Heads from IntoMind
+
+IntoMind also offers heads for a model at download.intomind.com, in the model's folder, as [What the site holds](https://docs.intomind.com/updating.html#what-the-site-holds) lists: age and sex for Mu 171K. In the Command Center, the Model tab of BCI settings lists, from Intermediate, the heads offered for the model the device runs, each by its name and what it gives, such as age, age in years. They are under "Heads from IntoMind", below upload a head file. Press a head's name, and the Command Center fetches it then and shows it as "A head from IntoMind: age". It then goes in as a head file of your own does: choose one of your slots, empty or replacing what it holds, and press Upload. A device that runs another model is offered none of these.
 
 ## Embeddings from the device
 
@@ -967,7 +1570,7 @@ The device sends the encoder's output on request while it streams, in two forms:
 
 ```python
 await device.start()
-windows = await device.collect_embeddings(100, form="window")   # about seven minutes
+windows = await device.collect_embeddings(100, form="window")   # at least six minutes and 40 seconds
 tokens = await device.collect_embeddings(1, form="tokens")      # one window's tokens
 ```
 
@@ -978,6 +1581,7 @@ Each window carries the index and device time of its first sample, so it lines u
 ```python
 from intomind.model import train_head
 
+targets = [0] * 50 + [1] * 50                  # one number for each window: here 0 at rest, 1 focused
 head = train_head([w.embedding for w in windows], targets, name="focus",
                   encoder_id=windows[0].encoder_id)
 ```
@@ -987,9 +1591,11 @@ head = train_head([w.embedding for w in windows], targets, name="focus",
 ## Running it on the device
 
 ```python
+await device.stop()                                    # a head goes on while the device is not streaming
 await device.upload_head(head, slot=2, select=True)    # slots 1 to 4 are yours; 1 holds the sex head
 device.on_prediction = lambda dev, p: print(p.outputs)
 await device.set_predictions(True)
+await device.start()                                   # predictions come with the stream
 ```
 
 The device checks a head's hash and its shape before it stores it. It never checks for a signature of ours, so you can run any head you train. A head records the encoder it was trained on, and the library and the Command Center warn you when it differs from the device's.
@@ -1013,7 +1619,7 @@ The model reads the stream: the processing chain's output, or the unfiltered sig
 
 ## Turning tokens back into signal
 
-The open reconstruction head ships with the Python API and turns each token back into the fifth of a second it came from.
+The open reconstruction head ships with the Python library and turns each token back into the fifth of a second it came from.
 
 ```python
 from intomind.model import Reconstructor
@@ -1027,14 +1633,16 @@ What comes back is what the encoder kept of the window, in the model's normalize
 
 ## The weights
 
-The encoder's weights stay on the device. They arrive only in signed updates from IntoMind, cannot be read over the link, and are not published. Everything you work with is open: the embeddings and tokens the device sends, the heads you train, and the reconstruction head.
+The encoder's weights stay on the device. They arrive only in signed updates from IntoMind, which the Command Center installs as [Updating](https://docs.intomind.com/updating.html) says, cannot be read over the link, and are not published. Everything you work with is open: the embeddings and tokens the device sends, the heads you train, and the reconstruction head.
 
 <!-- https://docs.intomind.com/protocol.html -->
 
 # IntoMind BLE Protocol v1.4
 
-Status: as built in firmware 1.4.2 and later. Units ship firmware 1.4.5,
-2026-10-05, which also keeps every queued sample at a numbering restart.
+Status: as built in firmware 1.4.2 and later. Units ship firmware 1.4.6,
+2026-11-15, which changes how the IntoMind One detects lead-off, with
+nothing on the wire changed (section 28). Firmware 1.4.5, 2026-10-05,
+keeps every queued sample at a numbering restart.
 Firmware 1.4.1 built all of it but section 27, and firmware 1.4.0,
 2026-10-02, all but sections 26 and 27. It supersedes 1.3 under the
 rules of section 0 of 1.1: a 1.3 host works against a 1.4 device, and a
@@ -1051,6 +1659,10 @@ What 1.4 adds:
 - **Every embedding notification within 156 bytes** (section 27), so that
   every notification but EEG Data fits the smallest MTU the contract
   allows, as section 3 of 1.0 has always said. No new number.
+- **An update as the device takes it** (section 29): how many writes the
+  device holds, what START and FINISH answer, what ACTIVATE does when its
+  answer cannot be sent, who sets the link's MTU and interval, and what the
+  lamp shows during a transfer. No new number.
 
 Two things defined earlier change. The LIST_HEADS trailer of 1.3 is
 withdrawn, because with it the answer is longer than any answer may be,
@@ -1058,7 +1670,9 @@ and no device ever sent it (section 26.1). And the size of an embedding
 notification, which section 19.2 of 1.2 tied to the negotiated MTU with a
 wrong count, is now at most 156 bytes on every link (section 27). Nothing
 else already defined in 1.0, 1.1, 1.2, or 1.3 changes meaning, size, or
-number.
+number. Section 29 changes nothing on the wire: it says what the device
+does where sections 3, 6 and 9 of 1.0 and 1.1, and section 17.2 of 1.2,
+say otherwise.
 
 Device Info's `app_slot_bytes` and `weights_image_bytes` keep their
 meaning. Firmware 1.4.0 divides its flash anew and reports 290816 and
@@ -1194,6 +1808,129 @@ notification from an earlier firmware reads as it did.
 
 No number is assigned, and nothing else changes.
 
+## 28. Lead-off detection
+
+Nothing on the wire changes: SET_LEADOFF, `leadoff_active` and `loff_statp`
+keep their numbers and meaning, and bit n set is still channel n+1 off.
+Section 28.1 holds for every device that claims the `leadoff` capability.
+Sections 28.2 and 28.3 hold for the IntoMind One from firmware 1.4.6, which
+detects lead-off in a way that works without a bias electrode, which it does
+not have. Before 1.4.6, every electrode on it read off whether it touched skin
+or not.
+
+### 28.1 Detection and the signal
+
+A device detects lead-off only while a host has turned detection on with
+SET_LEADOFF 1, and it accepts SET_LEADOFF only while it is not streaming.
+Every packet sent while detection is on has `leadoff_active` set, so a host
+can tell which samples were taken with detection on. On a device that detects
+lead-off by passing a current through the electrodes, as the IntoMind One
+does, that current may distort the signal for as long as detection is on. A
+host that wants the signal without it sends SET_LEADOFF 0 before starting the
+stream.
+
+### 28.2 Gain 1 while detection is on
+
+While detection is on the device samples at gain 1. Every packet's
+`gain_code` and Status's `gain_code` say so: they carry 0, gain 1, for as
+long as detection is on, whatever gain a host chose. A SET_GAIN sent while
+detection is on is accepted, and that gain is in force the moment
+detection goes off. A host scales every sample by the gain its packet
+carries, as section 5 of 1.0 says, and needs no change for this.
+
+### 28.3 When the bits mean something
+
+Each electrode is judged over 0.512 s of samples, and the judgment is
+renewed every 0.512 s for as long as the stream runs. Until the first
+judgment of a stream, every bit reads 0. A host that judges contact from
+a check uses the samples after the first 0.512 s, and a check of one
+second leaves about half a second to judge from. A check of three seconds
+leaves five judgments.
+
+The reference electrode is not judged, and no bit stands for it.
+
+## 29. An update as the device takes it
+
+Sections 3, 6 and 9 of 1.0 and 1.1, and section 17.2 of 1.2, say several
+things about an update and about the link that the device does otherwise.
+This section says what the device does, as built in firmware 1.4.2 and
+later. No number is assigned, and nothing on the wire changes.
+
+### 29.1 Writes, and the progress check
+
+Section 9.3 says the link layer delivers Update Data writes without loss,
+and suggests a QUERY every 32 writes. Writes reach the device in the order
+they were sent, and the device can still lose them. While a transfer is
+under way the device holds at most 8 writes and requests that it has not
+yet acted on, and it loses whatever arrives beyond them: a lost write's
+bytes are missing from the transfer, and a lost request is never answered.
+
+A host sends at most 8 writes, then QUERY, and waits for the answer before
+it writes again. It compares `offset` and `crc32` with its own count. When
+the device holds fewer bytes than the host has sent, the host continues
+from `offset`.
+
+### 29.2 What START answers
+
+- `chunk_max` equals `update_chunk_max` in Device Info whatever the MTU.
+  Section 9.2 says it is smaller when the MTU is smaller, and it is not.
+  On a link whose MTU is below 247, a host writes at most MTU − 3 bytes at
+  a time.
+- `resume_offset` counts the bytes held from an identical START whose
+  transfer the device is still receiving, and is 0 otherwise. A dropped
+  link does not end a transfer: the device holds it until FINISH, ABORT or
+  a restart, and a host that reconnects sends the identical START and
+  continues from `resume_offset`.
+- A transfer that has completed, failed or been aborted is not resumed.
+  START then begins a new transfer at offset 0, whatever its parameters.
+  While the device is receiving a transfer, a START with other parameters
+  is refused with status 3.
+
+### 29.3 A file the device refuses
+
+Section 9.4 says the device rejects an image linked for the other slot
+before any flash is written. It does the same for every fault it can see
+in the envelope. The device checks the envelope as soon as its 32 bytes
+have arrived. An envelope that is malformed, names the other target or the
+other slot, carries an unknown `key_id`, states a length that disagrees
+with `total_len`, or states a payload larger than the region it is for
+fails the transfer there: QUERY reports state 3 with `offset` 32, and the
+device takes no further writes. FINISH then gives the reason in
+`verify_result`.
+
+FINISH sent before all `total_len` bytes have arrived fails the transfer
+with status 6 and `verify_result` 1. A failed transfer cannot be resumed.
+
+### 29.4 ACTIVATE
+
+The device answers ACTIVATE and then restarts (section 9.2). When the
+answer cannot be sent, as on a link that has just dropped, the device does
+not restart. The activation still holds: the new application image
+starts, or the new weights load, the next time the device starts.
+
+Once the device has acted on ACTIVATE it holds no transfer, and a second
+ACTIVATE is answered with status 4.
+
+### 29.5 The link, and the Control Point during a transfer
+
+Section 3 says the device requests an ATT MTU of 247 and a connection
+interval. The device requests neither. The host asks for the MTU, and the
+device agrees to at most 247. The host chooses the connection interval.
+
+Section 6 gives the Control Point's status 3 as "refused while streaming
+or while a transfer is active". The device refuses no Control Point
+request because a transfer is active. What a stream and a transfer
+exclude is in section 9.1: START is refused with status 3 while the device
+streams.
+
+### 29.6 The lamp during a transfer
+
+Section 17.2 of 1.2 says the lamp shows "update in progress" while an
+image is being carried over the update service, and names only an image.
+The update service carries a user head as well (section 9 of 1.1), and the
+lamp shows "update in progress" during every transfer over the update
+service, a head included.
+
 <!-- https://docs.intomind.com/safety.html -->
 
 # Safety and care
@@ -1238,7 +1975,7 @@ Store the device dry and charged. The battery drains slowly even while the devic
 
 ## Your recordings
 
-Recordings are written to your own computer. The Command Center and the Python API send nothing over the internet and need no account. A recording of brain activity is personal data, so share one only on purpose.
+Recordings are written to your own computer. The Command Center and the Python library send nothing over the internet and need no account. A recording of brain activity is personal data, so share one only on purpose.
 
 <!-- https://docs.intomind.com/glossary.html -->
 
@@ -1247,33 +1984,35 @@ Recordings are written to your own computer. The Command Center and the Python A
 | Term | Meaning |
 |---|---|
 | ADC | The analog-to-digital converter, which turns the electrodes' voltages into numbers. The IntoMind One uses a Texas Instruments ADS1299-4. |
-| API | The Python package `intomind`, for scripts, recordings and analysis. |
 | Capability | A feature a device reports that it supports. Software asks a device only for what it reports. |
 | Channel | One electrode, measured against the reference. The IntoMind One has four. |
-| Command Center | The app for using the device from your computer, in your browser. |
+| Command Center | The Neuroscientific Command Center, built by IntoMind, the app for using the device from your computer: a web page at https://neuroscientific.cc that runs in Chrome or Edge, or a program on your computer that shows its page in your browser. |
 | Device time | The device's own clock, which stamps every sample. Software maps it onto your computer's clock. |
 | Embedding | The 76 numbers the encoder produces for each window. Heads read them. |
 | Encoder | The neural network on the device that produces embeddings and tokens. |
 | Filter | A high-pass filter removes slow drift, a low-pass filter removes fast content, and a notch filter removes a narrow band, such as the mains frequency. |
+| Firmware | The software the device runs. Units ship firmware 1.4.6, and the Command Center [updates it](https://docs.intomind.com/updating.html). |
 | Gain | How much the ADC amplifies the signal before converting it, from 1 to 24. |
 | Gap | A place in a stream where samples were lost. The stream says where and how many. |
 | Generator | The small model on the device that produces the synthetic signal. |
 | Head | A small set of weights that turns an embedding into up to 32 numbers. You train heads and run them on the device. |
-| Lead-off detection | A check that shows which electrodes touch the skin, by passing a very small current through them. |
+| Lead-off detection | A check that shows which electrodes touch the skin, by passing a very small current through them. On the IntoMind One it works from firmware 1.4.6, which samples at gain 1 while detection is on, and the signal streamed during it is not EEG. |
 | Mains frequency | The frequency of household electricity, 50 or 60 Hz, which every EEG picks up. |
 | Pairing | The first connection between a computer and the device, which sets up the encryption for every later one. |
 | Placeholder | A value written in a BDF or EDF file where a sample was lost, repeating the last recorded value, under the label that marks the hole. |
 | Processing chain | The filters the device applies to its signal before streaming it. Every stream states its chain. |
 | Protocol | The contract for the Bluetooth messages between an IntoMind device and any software. |
+| Python library | The Python package `intomind`, for scripts, recordings and analysis. |
 | Reconstruction head | The open head that turns tokens back into signal. |
-| Recording | The samples, the manifest, the markers and the checksums that one capture session wrote, kept together under one name. |
+| Recording | A set of files that share one name: the samples, the manifest, the markers and the checksums. |
 | Reference | The electrode every channel is measured against. |
 | Sample | One measurement of every channel at one moment. |
 | Sample rate | How many samples the device takes per second: 250, 500 or 1000. |
 | SDK | The Rust crates and the JavaScript package for building your own applications. |
+| Security counter | A number in every signed update image. The device refuses an image whose security counter is lower than the installed image's. |
 | Slot | One of four places on the device for a head you upload. |
 | Synthetic signal | A signal the device generates in place of its electrodes, marked as generated wherever it goes. |
 | Token | One of the 80 vectors the encoder produces for each window, one per channel for each fifth of a second. |
 | Web Bluetooth | The browser feature that lets a web page connect to a Bluetooth device. |
-| Window | Four seconds of signal, the span the model describes at once. |
+| Window | The span of signal the model describes at once: as many samples as its weights say, four seconds for the model units ship with. |
 | µV | A microvolt, one millionth of a volt. EEG is measured in microvolts. |

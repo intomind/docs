@@ -1,7 +1,9 @@
 # IntoMind BLE Protocol v1.4
 
-Status: as built in firmware 1.4.2 and later. Units ship firmware 1.4.5,
-2026-10-05, which also keeps every queued sample at a numbering restart.
+Status: as built in firmware 1.4.2 and later. Units ship firmware 1.4.6,
+2026-11-15, which changes how the IntoMind One detects lead-off, with
+nothing on the wire changed (section 28). Firmware 1.4.5, 2026-10-05,
+keeps every queued sample at a numbering restart.
 Firmware 1.4.1 built all of it but section 27, and firmware 1.4.0,
 2026-10-02, all but sections 26 and 27. It supersedes 1.3 under the
 rules of section 0 of 1.1: a 1.3 host works against a 1.4 device, and a
@@ -18,6 +20,10 @@ What 1.4 adds:
 - **Every embedding notification within 156 bytes** (section 27), so that
   every notification but EEG Data fits the smallest MTU the contract
   allows, as section 3 of 1.0 has always said. No new number.
+- **An update as the device takes it** (section 29): how many writes the
+  device holds, what START and FINISH answer, what ACTIVATE does when its
+  answer cannot be sent, who sets the link's MTU and interval, and what the
+  lamp shows during a transfer. No new number.
 
 Two things defined earlier change. The LIST_HEADS trailer of 1.3 is
 withdrawn, because with it the answer is longer than any answer may be,
@@ -25,7 +31,9 @@ and no device ever sent it (section 26.1). And the size of an embedding
 notification, which section 19.2 of 1.2 tied to the negotiated MTU with a
 wrong count, is now at most 156 bytes on every link (section 27). Nothing
 else already defined in 1.0, 1.1, 1.2, or 1.3 changes meaning, size, or
-number.
+number. Section 29 changes nothing on the wire: it says what the device
+does where sections 3, 6 and 9 of 1.0 and 1.1, and section 17.2 of 1.2,
+say otherwise.
 
 Device Info's `app_slot_bytes` and `weights_image_bytes` keep their
 meaning. Firmware 1.4.0 divides its flash anew and reports 290816 and
@@ -160,3 +168,126 @@ as it always has, so a 1.2 or 1.3 host reads them unchanged, and a
 notification from an earlier firmware reads as it did.
 
 No number is assigned, and nothing else changes.
+
+## 28. Lead-off detection
+
+Nothing on the wire changes: SET_LEADOFF, `leadoff_active` and `loff_statp`
+keep their numbers and meaning, and bit n set is still channel n+1 off.
+Section 28.1 holds for every device that claims the `leadoff` capability.
+Sections 28.2 and 28.3 hold for the IntoMind One from firmware 1.4.6, which
+detects lead-off in a way that works without a bias electrode, which it does
+not have. Before 1.4.6, every electrode on it read off whether it touched skin
+or not.
+
+### 28.1 Detection and the signal
+
+A device detects lead-off only while a host has turned detection on with
+SET_LEADOFF 1, and it accepts SET_LEADOFF only while it is not streaming.
+Every packet sent while detection is on has `leadoff_active` set, so a host
+can tell which samples were taken with detection on. On a device that detects
+lead-off by passing a current through the electrodes, as the IntoMind One
+does, that current may distort the signal for as long as detection is on. A
+host that wants the signal without it sends SET_LEADOFF 0 before starting the
+stream.
+
+### 28.2 Gain 1 while detection is on
+
+While detection is on the device samples at gain 1. Every packet's
+`gain_code` and Status's `gain_code` say so: they carry 0, gain 1, for as
+long as detection is on, whatever gain a host chose. A SET_GAIN sent while
+detection is on is accepted, and that gain is in force the moment
+detection goes off. A host scales every sample by the gain its packet
+carries, as section 5 of 1.0 says, and needs no change for this.
+
+### 28.3 When the bits mean something
+
+Each electrode is judged over 0.512 s of samples, and the judgment is
+renewed every 0.512 s for as long as the stream runs. Until the first
+judgment of a stream, every bit reads 0. A host that judges contact from
+a check uses the samples after the first 0.512 s, and a check of one
+second leaves about half a second to judge from. A check of three seconds
+leaves five judgments.
+
+The reference electrode is not judged, and no bit stands for it.
+
+## 29. An update as the device takes it
+
+Sections 3, 6 and 9 of 1.0 and 1.1, and section 17.2 of 1.2, say several
+things about an update and about the link that the device does otherwise.
+This section says what the device does, as built in firmware 1.4.2 and
+later. No number is assigned, and nothing on the wire changes.
+
+### 29.1 Writes, and the progress check
+
+Section 9.3 says the link layer delivers Update Data writes without loss,
+and suggests a QUERY every 32 writes. Writes reach the device in the order
+they were sent, and the device can still lose them. While a transfer is
+under way the device holds at most 8 writes and requests that it has not
+yet acted on, and it loses whatever arrives beyond them: a lost write's
+bytes are missing from the transfer, and a lost request is never answered.
+
+A host sends at most 8 writes, then QUERY, and waits for the answer before
+it writes again. It compares `offset` and `crc32` with its own count. When
+the device holds fewer bytes than the host has sent, the host continues
+from `offset`.
+
+### 29.2 What START answers
+
+- `chunk_max` equals `update_chunk_max` in Device Info whatever the MTU.
+  Section 9.2 says it is smaller when the MTU is smaller, and it is not.
+  On a link whose MTU is below 247, a host writes at most MTU − 3 bytes at
+  a time.
+- `resume_offset` counts the bytes held from an identical START whose
+  transfer the device is still receiving, and is 0 otherwise. A dropped
+  link does not end a transfer: the device holds it until FINISH, ABORT or
+  a restart, and a host that reconnects sends the identical START and
+  continues from `resume_offset`.
+- A transfer that has completed, failed or been aborted is not resumed.
+  START then begins a new transfer at offset 0, whatever its parameters.
+  While the device is receiving a transfer, a START with other parameters
+  is refused with status 3.
+
+### 29.3 A file the device refuses
+
+Section 9.4 says the device rejects an image linked for the other slot
+before any flash is written. It does the same for every fault it can see
+in the envelope. The device checks the envelope as soon as its 32 bytes
+have arrived. An envelope that is malformed, names the other target or the
+other slot, carries an unknown `key_id`, states a length that disagrees
+with `total_len`, or states a payload larger than the region it is for
+fails the transfer there: QUERY reports state 3 with `offset` 32, and the
+device takes no further writes. FINISH then gives the reason in
+`verify_result`.
+
+FINISH sent before all `total_len` bytes have arrived fails the transfer
+with status 6 and `verify_result` 1. A failed transfer cannot be resumed.
+
+### 29.4 ACTIVATE
+
+The device answers ACTIVATE and then restarts (section 9.2). When the
+answer cannot be sent, as on a link that has just dropped, the device does
+not restart. The activation still holds: the new application image
+starts, or the new weights load, the next time the device starts.
+
+Once the device has acted on ACTIVATE it holds no transfer, and a second
+ACTIVATE is answered with status 4.
+
+### 29.5 The link, and the Control Point during a transfer
+
+Section 3 says the device requests an ATT MTU of 247 and a connection
+interval. The device requests neither. The host asks for the MTU, and the
+device agrees to at most 247. The host chooses the connection interval.
+
+Section 6 gives the Control Point's status 3 as "refused while streaming
+or while a transfer is active". The device refuses no Control Point
+request because a transfer is active. What a stream and a transfer
+exclude is in section 9.1: START is refused with status 3 while the device
+streams.
+
+### 29.6 The lamp during a transfer
+
+Section 17.2 of 1.2 says the lamp shows "update in progress" while an
+image is being carried over the update service, and names only an image.
+The update service carries a user head as well (section 9 of 1.1), and the
+lamp shows "update in progress" during every transfer over the update
+service, a head included.

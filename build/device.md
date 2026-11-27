@@ -35,7 +35,9 @@ The electrodes must touch skin, not hair. Part the hair where each electrode sit
 
 A noisy channel almost always means poor contact. Lift the device, part the hair again, and press it back down. If every channel is noisy, check the reference electrode.
 
-The Command Center can turn on lead-off detection, which shows which electrodes are in contact with the skin. It passes a very small current through the electrodes, so it stays off until you turn it on.
+From firmware 1.4.6 the Command Center can show which electrodes are in contact with the skin, with a three-second check or with lead-off detection left on. Lead-off detection passes a very small current through the electrodes, so it stays off until you turn it on, and while it is on the device samples at gain 1. The device judges each electrode over 0.512 s of signal. The reference electrode is not judged.
+
+Lead-off detection works from firmware 1.4.6. On older firmware it does not work, and every electrode reads off whether it touches skin or not. On a device with older firmware, the Command Center's page offers no contact check and no contact detection, with or without its program. It says in place of each, with the device's own version: "This device's firmware (1.4.5) cannot check electrode contact. Update it to 1.4.6 or later." [Updating](https://docs.intomind.com/updating.html) says how.
 
 ## The lights
 
@@ -45,14 +47,14 @@ The Command Center can turn on lead-off detection, which shows which electrodes 
 | Charge | yellow, magenta or red | lit only while USB is plugged in: yellow while charging, magenta when full, red when no battery is connected |
 | Status | amber | what the device is doing, in the patterns below |
 
-The status light has three settings: silent, reserved and verbose. The device ships set to reserved and keeps its setting when it is turned off. The Command Center sets it under the device's settings.
+The status light has three settings: silent, reserved and verbose. The device ships set to reserved and keeps its setting when it is turned off. The Command Center sets it in the Signal tab of BCI settings, under Configuration, from Intermediate.
 
 | Pattern | Meaning | Shown in |
 |---|---|---|
 | Lit, with a short dark wink once a second | your software asked this device to identify itself | every setting |
 | Three blinks, then a pause | the ADC failed its check at power on, so the device cannot record | reserved and verbose |
 | Two blinks, then a pause | the battery is below 20 percent, until it reaches 25 percent or USB is plugged in | reserved and verbose |
-| Fast blinking | an update is being written | verbose |
+| Fast blinking | the device is taking a file: new firmware, a model, or a head | verbose |
 | A brief pulse every two seconds | streaming | verbose |
 | Steady | connected | verbose |
 | A short blink once a second | on, and waiting for a computer | verbose |
@@ -97,7 +99,7 @@ The generator was trained with the encoder in the loop, so the first result is p
 
 ## Firmware updates
 
-Firmware updates install over Bluetooth. The device keeps two copies of its firmware, writes an update to the copy it is not running, and runs only firmware signed by IntoMind. If your computer cannot connect after an update, turn the device off and on. If it still cannot connect, turn it off and on once more, and the device returns to the previous firmware.
+Units ship firmware 1.4.6. Firmware updates install over Bluetooth, from the Command Center, which updates the model the same way. [Updating](https://docs.intomind.com/updating.html) says how. The device keeps two copies of its firmware, writes an update to the copy it is not running, and runs only firmware signed by IntoMind. If your computer cannot connect after an update, turn the device off and on. If it still cannot connect, turn it off and on once more, and the device returns to the previous firmware.
 
 ## If something is wrong
 
@@ -110,6 +112,7 @@ Firmware updates install over Bluetooth. The device keeps two copies of its firm
 | It disconnects | Move the computer closer, and away from other devices on the same radio band. |
 | It connects but never answers, or a feature is missing after an update | Remove the device in your computer's Bluetooth settings (on Linux, `bluetoothctl remove` and its address) and connect again. |
 | Three blinks | Turn the device off and on. If it happens again, write to support@intomind.com. |
+| The Command Center says the firmware cannot check electrode contact | Update the firmware to 1.4.6 or later, as [Updating](https://docs.intomind.com/updating.html) says. |
 | The Command Center says another program is listening | Another program on this computer is subscribed to the device, so every packet arrives twice. The copies are dropped and the recording is complete. |
 
 ## Specifications
@@ -137,9 +140,10 @@ The [protocol](https://docs.intomind.com/protocol.html) covers every IntoMind de
 
 | Feature | IntoMind One |
 |---|---|
-| Streaming at three rates and seven gains, the ADC's test signal and shorted inputs, lead-off detection, time sync | yes |
+| Streaming at three rates and seven gains, the ADC's test signal and shorted inputs, time sync | yes |
+| Lead-off detection | yes, from firmware 1.4.6 |
 | Battery and charger state | yes |
-| Signed firmware updates over Bluetooth | yes |
+| Signed firmware and model updates over Bluetooth | yes |
 | The processing chain: read, set, clear, and restore the default | yes |
 | The model: embeddings, heads, predictions, and how often it runs | yes |
 | The status light: its setting, and identify | yes |
