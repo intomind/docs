@@ -86,7 +86,7 @@ When two devices near your computer have the same name, the software numbers the
 
 The device can stream a signal it generates itself, in place of its electrodes, to test software without anyone wearing it and for demonstrations. It runs at 500 samples per second, and every packet and recording of it is marked as generated. The Command Center says so above the trace.
 
-The device runs one neural network at a time. While it generates the signal, it sends no embeddings and no predictions, and it does not start generating while either is on.
+The device runs one neural network at a time. While it generates the signal, it sends no embeddings and no predictions, and it does not start generating while either is on. From firmware 1.4.7 it also does not start generating while lead-off detection is on, while a model is being sent to it, or while the model on the device does not run, and it does not check contact while it generates the signal. It keeps detection and the signal apart because detection measures the electrodes and the synthetic signal does not come from them. It needs a model that runs, with none being sent, because the generator is installed with the model.
 
 The generator draws the encoder's tokens, and the reconstruction head turns them back into signal. Compared with 19,459 windows of real EEG from 37 studies it was not trained on:
 
@@ -102,7 +102,7 @@ The generator was trained with the encoder in the loop, so the first result is p
 
 ## Firmware updates
 
-Units ship firmware 1.4.6. Firmware updates install over Bluetooth, from the Command Center, which updates the model the same way. [Updating](/updating.html) says how. The device keeps two copies of its firmware, writes an update to the copy it is not running, and runs only firmware signed by IntoMind. If your computer cannot connect after an update, turn the device off and on. If it still cannot connect, turn it off and on once more, and the device returns to the previous firmware.
+Units ship firmware 1.4.7. Firmware updates install over Bluetooth, from the Command Center, which updates the model the same way. [Updating](/updating.html) says how. The device keeps two copies of its firmware, writes an update to the copy it is not running, and runs only firmware signed by IntoMind. If your computer cannot connect after an update, turn the device off and on. If it still cannot connect, turn it off and on once more, and the device returns to the previous firmware.
 
 ## If something is wrong
 

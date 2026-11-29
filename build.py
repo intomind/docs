@@ -46,8 +46,10 @@ ASSEMBLED = [
     ("protocol.md", "intomind-ble-protocol-v1.4.md",
      "the protocol contract the firmware and every host implement",
      "Version 1.4 of the IntoMind Bluetooth protocol: USB power, the heads' encoder ids, "
-     "embedding notifications that fit every link, lead-off detection on the IntoMind One, "
-     "and an update as the device takes it."),
+     "embedding notifications that fit every link, lead-off detection on the IntoMind One and "
+     "a flag for its judgments, an update as the device takes it, DISCONNECT, the sample index "
+     "and the model's windows, the synthetic signal's timing and what it excludes, a device "
+     "with no working model, and the copy not running in boot information."),
     ("protocol-1-3.md", "intomind-ble-protocol-v1.3.md",
      "version 1.3 of the protocol contract",
      "Version 1.3 of the IntoMind Bluetooth protocol: model cadence, the synthetic signal, "
@@ -135,6 +137,8 @@ def inline(text: str) -> str:
     # A steady light drawn in the text, kept on one line with the word after
     # it, where a light is described: {{lamp}} Power.
     text = "".join(out).replace("™", '<sup class="tm">™</sup>')
+    # Bold around a code span, **`name`**, whose marks the spans above split.
+    text = re.sub(r"\*\*(<code>[^<]*</code>)\*\*", r"<strong>\1</strong>", text)
     return re.sub(r"\{\{lamp\}\} (\S+)",
                   r'<span class="lit"><span class="lamp-inline" aria-hidden="true"></span>\1</span>', text)
 

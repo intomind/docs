@@ -204,7 +204,7 @@ await device.stop()
 
 Lead-off detection passes a very small current through the electrodes, so it is off until you turn it on, and the device takes the change only while it is not streaming. Every sample says whether detection was running, in `sample.leadoff_active`, and whether its lead-off bits are the device's verdict on contact, in `sample.leadoff_judged`. A lead-off byte of zero is an attached electrode only where both are true.
 
-From firmware 1.4.6 the IntoMind One judges each electrode over a block of 0.512 s of samples, and until its first judgment of a stream every bit reads 0. A sample the device loses starts its block over, and each packet carries the bits of its last sample. So in a stream the library started with detection on, `leadoff_judged` is false until a packet whose last sample is the round(0.512 × rate)th or later. The count starts at the stream's first sample, and again at the first sample after a gap or a break before then. While detection is on, the device samples at gain 1, and each sample is scaled by the gain its packet carries.
+From firmware 1.4.6 the IntoMind One judges each electrode over a block of 0.512 s of samples, and until its first judgment of a stream every bit reads 0. A sample the device loses starts its block over, and each packet carries the bits of its last sample. So on firmware 1.4.6, in a stream the library started with detection on, `leadoff_judged` is false until a packet whose last sample is the round(0.512 × rate)th or later. The count starts at the stream's first sample, and again at the first sample after a gap or a break before then. From firmware 1.4.7 the device says in each packet whether its bits are its judgment, as `leadoff_judged` on each packet `device.on_packet` receives, and in any stream `sample.leadoff_judged` follows it with no count, since the first judgment can also come later, when the device has to start its 0.512 s over for a reason of its own, which the library cannot see. While detection is on, the device samples at gain 1, and each sample is scaled by the gain its packet carries.
 
 ## The synthetic signal
 
@@ -213,7 +213,7 @@ await device.set_mode("synthetic")          # the generator, at 500 samples per 
 await device.set_mode("normal")             # back to the electrodes
 ```
 
-Turn embeddings and predictions off first, because the device runs one neural network at a time. Every generated sample has `sample.synthetic` set. See [the device](https://docs.intomind.com/device.html#the-synthetic-signal) for what the signal is.
+Turn embeddings and predictions off first, because the device runs one neural network at a time. From firmware 1.4.7 turn lead-off detection off first too, because detection measures the electrodes and the synthetic signal does not come from them: synthetic mode is refused while detection is on, and `device.set_leadoff(True)` is refused in synthetic mode. Synthetic mode, and the start of a synthetic stream, are also refused while a model is being sent to the device or the model on it does not run, since the generator is installed with the model. Every generated sample has `sample.synthetic` set. See [the device](https://docs.intomind.com/device.html#the-synthetic-signal) for what the signal is.
 
 ## The model
 

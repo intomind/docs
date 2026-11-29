@@ -21,7 +21,7 @@ Every page is also published as Markdown, at the same address with `.md` in plac
 
 ## Protocol contract
 
-- [IntoMind BLE Protocol v1.4](https://docs.intomind.com/protocol.md): Version 1.4 of the IntoMind Bluetooth protocol: USB power, the heads' encoder ids, embedding notifications that fit every link, lead-off detection on the IntoMind One, and an update as the device takes it.
+- [IntoMind BLE Protocol v1.4](https://docs.intomind.com/protocol.md): Version 1.4 of the IntoMind Bluetooth protocol: USB power, the heads' encoder ids, embedding notifications that fit every link, lead-off detection on the IntoMind One and a flag for its judgments, an update as the device takes it, DISCONNECT, the sample index and the model's windows, the synthetic signal's timing and what it excludes, a device with no working model, and the copy not running in boot information.
 
 ## Optional
 

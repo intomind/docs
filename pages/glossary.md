@@ -15,7 +15,7 @@ description: The terms used in the IntoMind One documentation, from ADC and chan
 | Embedding | The 76 numbers the encoder produces for each window. Heads read them. |
 | Encoder | The neural network on the device that produces embeddings and tokens. |
 | Filter | A high-pass filter removes slow drift, a low-pass filter removes fast content, and a notch filter removes a narrow band, such as the mains frequency. |
-| Firmware | The software the device runs. Units ship firmware 1.4.6, and the Command Center [updates it](/updating.html). |
+| Firmware | The software the device runs. Units ship firmware 1.4.7, and the Command Center [updates it](/updating.html). |
 | Gain | How much the ADC amplifies the signal before converting it, from 1 to 24. |
 | Gap | A place in a stream where samples were lost. The stream says where and how many. |
 | Generator | The small model on the device that produces the synthetic signal. |

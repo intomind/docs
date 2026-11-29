@@ -127,7 +127,7 @@ When two devices near your computer have the same name, the software numbers the
 
 The device can stream a signal it generates itself, in place of its electrodes, to test software without anyone wearing it and for demonstrations. It runs at 500 samples per second, and every packet and recording of it is marked as generated. The Command Center says so above the trace.
 
-The device runs one neural network at a time. While it generates the signal, it sends no embeddings and no predictions, and it does not start generating while either is on.
+The device runs one neural network at a time. While it generates the signal, it sends no embeddings and no predictions, and it does not start generating while either is on. From firmware 1.4.7 it also does not start generating while lead-off detection is on, while a model is being sent to it, or while the model on the device does not run, and it does not check contact while it generates the signal. It keeps detection and the signal apart because detection measures the electrodes and the synthetic signal does not come from them. It needs a model that runs, with none being sent, because the generator is installed with the model.
 
 The generator draws the encoder's tokens, and the reconstruction head turns them back into signal. Compared with 19,459 windows of real EEG from 37 studies it was not trained on:
 
@@ -143,7 +143,7 @@ The generator was trained with the encoder in the loop, so the first result is p
 
 ## Firmware updates
 
-Units ship firmware 1.4.6. Firmware updates install over Bluetooth, from the Command Center, which updates the model the same way. [Updating](https://docs.intomind.com/updating.html) says how. The device keeps two copies of its firmware, writes an update to the copy it is not running, and runs only firmware signed by IntoMind. If your computer cannot connect after an update, turn the device off and on. If it still cannot connect, turn it off and on once more, and the device returns to the previous firmware.
+Units ship firmware 1.4.7. Firmware updates install over Bluetooth, from the Command Center, which updates the model the same way. [Updating](https://docs.intomind.com/updating.html) says how. The device keeps two copies of its firmware, writes an update to the copy it is not running, and runs only firmware signed by IntoMind. If your computer cannot connect after an update, turn the device off and on. If it still cannot connect, turn it off and on once more, and the device returns to the previous firmware.
 
 ## If something is wrong
 
@@ -205,16 +205,16 @@ The Neuroscientific Command Center, built by IntoMind, is the app for using an I
 ```sh
 git clone https://github.com/intomind/commandcenter
 cd commandcenter
-pip install 'intomind[analysis]>=1.4.4' aiohttp
+pip install 'intomind[analysis]>=1.4.5' aiohttp
 python3 hub.py
 ```
 
-Then open http://localhost:8080. It needs Python 3.11 or newer and the `intomind` library 1.4.4 or later. Started on an older library, it ends before it sets anything up and says so, as in "The Command Center needs the intomind library 1.4.4 or later. This computer has 1.4.3." If another program already uses port 8080, it stops at once and says so. The page also works with no device connected, so you can review recordings anywhere. On Linux, `./install-launcher.sh` adds it to your applications. Its icon starts the program on the first Python that has the modules the program needs and an `intomind` library new enough for it. Where none has such a library, it says the program's sentence, and to install the library or set `COMMAND_CENTER_PYTHON` to a Python that has it. Its page links to its own user guide and developer guide.
+Then open http://localhost:8080. It needs Python 3.11 or newer and the `intomind` library 1.4.5 or later. Started on an older library, it ends before it sets anything up and says so, as in "The Command Center needs the intomind library 1.4.5 or later. This computer has 1.4.4." If another program already uses port 8080, it stops at once and says so. The page also works with no device connected, so you can review recordings anywhere. On Linux, `./install-launcher.sh` adds it to your applications. Its icon starts the program on the first Python that has the modules the program needs and an `intomind` library new enough for it. Where none has such a library, it says the program's sentence, and to install the library or set `COMMAND_CENTER_PYTHON` to a Python that has it. Its page links to its own user guide and developer guide.
 
 ## What it does
 
 - Lists the IntoMind devices nearby and connects only the ones you pick, one or several, and the program's list puts the one you picked last time first. The Device tab of BCI settings shows the selected device's firmware where the device reports it, from Intermediate its channels, and in Advanced its protocol version where the device reports it.
-- Shows the live signal of every connected device, up to four channels of each, every trace labeled with its device and with its channel's own unit. While contact detection is on, each channel's trace says "contact unknown" until the device first judges its electrodes, and then says whether the channel's electrode is attached or off. The IntoMind One, from firmware 1.4.6, first judges its electrodes 0.512 seconds after its stream starts with detection on, or later where samples were lost before then. A device's detection is on while its Contact detection setting is on and while a contact check runs on it, and the traces of a device whose detection is on say the signal may be distorted.
+- Shows the live signal of every connected device, up to four channels of each, every trace labeled with its device and with its channel's own unit. While contact detection is on, each channel's trace says "contact unknown" until the device first judges its electrodes, and then says whether the channel's electrode is attached or off. The IntoMind One, from firmware 1.4.6, first judges its electrodes 0.512 seconds after its stream starts with detection on, or later where samples were lost before then. From firmware 1.4.7 the device says in each packet whether it has judged them, and the traces go by what it says, since the judgment can also come later, when the device has to start its 0.512 seconds over for a reason of its own, which the computer cannot see. A device's detection is on while its Contact detection setting is on and while a contact check runs on it, and the traces of a device whose detection is on say the signal may be distorted.
 - Records, with markers or with cued protocols such as eyes open and closed, blinks, jaw clenches and eye movements, and trains a head on states it cues in turn.
 - Asks where an IntoMind One sits before a run, and every recording from it says so.
 - Reads recordings back, runs analyses on them, and exports them.
@@ -248,7 +248,7 @@ For an IntoMind device, the Device tab also says what its battery is doing, when
 
 An IntoMind One whose firmware is older than 1.4.6 cannot check electrode contact: its lead-off detection does not work, and every electrode reads off whether it touches skin or not. On such a device the page offers no contact check and no contact detection, with or without the program. In place of each it says, with the device's own version: "This device's firmware (1.4.5) cannot check electrode contact. Update it to 1.4.6 or later." The program, and the page with no program behind it, refuse a contact check there, and contact detection turned on, in the same words, before anything is sent to the device. [Updating](https://docs.intomind.com/updating.html) says how to update the firmware.
 
-Forget other computers has the device forget every computer paired with it except yours, the next time your computer disconnects from it. Each of the others then has to [pair again](https://docs.intomind.com/device.html#connecting) before it can connect. The page asks first, naming the device.
+Forget other computers has the device forget every computer paired with it except yours, the next time your computer disconnects from it. Each of the others then has to [pair again](https://docs.intomind.com/device.html#connecting) before it can connect. The page asks first, naming the device. At Disconnect, the page with no program behind it asks the device to end the link. From firmware 1.4.7 the device ends it, so it is free at once for another computer, and a device you asked to forget other computers forgets them at once. Older firmware does not know the request, and the page lets go of the link itself.
 
 On a device that drives a bias electrode, you can set the bias in the Signal tab of BCI settings, in Advanced: off, on or loop open. [The protocol](https://docs.intomind.com/protocol-1-1.html#165-bias) has the bias off at power on, and the device cannot report it, so the page shows it as unknown until you set it. The recordings list shows the bias a recording's run was set to, where its setup gave one, and no bias where it gave none, as for every recording of an IntoMind One.
 
@@ -310,7 +310,7 @@ In BDF and EDF every sample stays at the time it was recorded. Where samples wer
 
 Every format carries electrode contact where detection was on during the recording and the device had judged contact, and only there, because a reading of "attached" means nothing when nothing was checking. CSV and TSV add a column for each channel the recording's lead-off covers, every channel of an IntoMind One. Each holds 1 where the electrode was off, 0 where it was attached, and empty where detection was off or the device had not yet judged contact. BDF and EDF label each stretch an electrode was off `BAD_LEADOFF`, which MNE treats as bad. The page says whether contact was checked. A recording made before this was kept says it is not known.
 
-On the IntoMind One from firmware 1.4.6, the samples sent before the device's first lead-off judgment of a stream are marked not judged. That judgment comes 0.512 seconds after the stream starts with detection on, or later where samples were lost before then. The program's exports, and the exports the page makes with no program behind it, leave their contact empty instead of calling them attached: CSV and TSV leave the column empty, and BDF and EDF label that stretch `LEADOFF_NOT_JUDGED`.
+On the IntoMind One from firmware 1.4.6, the samples sent before the device's first lead-off judgment of a stream are marked not judged. That judgment comes 0.512 seconds after the stream starts with detection on, or later where samples were lost before then. From firmware 1.4.7 the device says in each packet whether its bits are that judgment, and the samples are marked by what it says, since the judgment can also come later, when the device has to start its 0.512 seconds over for a reason of its own, which the computer cannot see. The program's exports, and the exports the page makes with no program behind it, leave their contact empty instead of calling them attached: CSV and TSV leave the column empty, and BDF and EDF label that stretch `LEADOFF_NOT_JUDGED`.
 
 An IntoMind One whose firmware is older than 1.4.6 cannot check electrode contact. The program's exports of a recording made on that firmware, and the exports the page makes of it with no program behind it, have no contact column in CSV or TSV and no lead-off label in BDF or EDF. The page says the recording's contact was not checked.
 
@@ -332,7 +332,7 @@ Free software under the GNU Affero General Public License, version 3. For a comm
 
 # Updating
 
-The Command Center's web page at https://neuroscientific.cc updates an IntoMind One's firmware and its model over Bluetooth, in Chrome or Edge, from the signed files IntoMind publishes at https://download.intomind.com. The program updates them the same way, from the same files. Units ship firmware 1.4.6.
+The Command Center's web page at https://neuroscientific.cc updates an IntoMind One's firmware and its model over Bluetooth, in Chrome or Edge, from the signed files IntoMind publishes at https://download.intomind.com. The program updates them the same way, from the same files. Units ship firmware 1.4.7.
 
 ## What the page shows
 
@@ -348,7 +348,7 @@ The section offers a button only for what differs. When IntoMind offers firmware
 
 A model is changed or installed only on firmware 1.4.7 or later. On older firmware the section shows the model's line as usual, with no button for the model. Where download.intomind.com offers the device firmware 1.4.7 or later, it says in the button's place "Update the firmware to 1.4.7 or later first."
 
-Before the model changes, the page reads your head slots from the device. If a head in them was not trained with the new model, and so won't fit it, the page names it and asks whether to go on. Such heads stay in their slots, and nothing is fetched unless you go on. Each head records the encoder it was trained on, as [The model and heads](https://docs.intomind.com/model.html) says. Install model asks nothing first, and recording and streaming work while the model on the device does not run.
+Before the model changes, the page reads your head slots from the device. If a head in them was not trained with the new model, and so won't fit it, the page names it and asks whether to go on. Such heads stay in their slots, and nothing is fetched unless you go on. Each head records the encoder it was trained on, as [The model and heads](https://docs.intomind.com/model.html) says. Install model asks nothing first, and recording and streaming from the electrodes work while the model on the device does not run.
 
 ## One press does the whole update
 
@@ -372,11 +372,11 @@ When an update stops, the page says what happened, what the device runs, and wha
 
 The Command Center sends a file in writes of up to 244 bytes, and the program in writes no larger than the computer's Bluetooth says the link carries. When the computer refuses a write, or the device's progress checks show that the file is not arriving whole, the Command Center has the device drop what it holds. It then sends the file again from the start, in writes of 101 bytes, and then of 20, in the same press. The percentage counts only what the device's progress checks find it holds, so on a link that does not carry the larger writes whole it stays at 0 until the smaller writes arrive, and never goes up and back down. The page says nothing else of it. A device that holds part of the same file that does not match it is sent the file again the same way. When the file does not arrive whole in writes of 20 bytes either, the update stops, with a reason such as "the file arrived damaged".
 
-When the first copy is done and the backup is not, the page says, for example, "The device runs firmware 1.4.6. The update is not finished: the connection to the device dropped. Press Finish the update." The section then reads "Firmware 1.4.6. The update is not finished: the backup copy does not hold 1.4.6 yet." and its button, "Finish the update", writes the backup copy alone. The Command Center keeps a note of this for that device on that computer, so the button is there the next time the device connects there. Opened on its own in a browser, the page keeps the note in that browser.
+When the first copy is done and the backup is not, the page says, for example, "The device runs firmware 1.4.6. The update is not finished: the connection to the device dropped. Press Finish the update." The section then reads "Firmware 1.4.6. The update is not finished: the backup copy does not hold 1.4.6 yet." and its button, "Finish the update", writes the backup copy alone. The Command Center keeps a note of this for that device on that computer, so the button is there the next time the device connects there. Opened on its own in a browser, the page keeps the note in that browser. From firmware 1.4.7 the device itself says what its backup copy holds, so a note left over on a device whose backup copy already holds the firmware it runs is dropped when the device connects, and the section reads "Up to date".
 
 When new firmware does not start, the device goes back to the firmware it ran, and the page says "The device went back to firmware 1.4.5: firmware 1.4.6 did not start. Press Update the firmware to 1.4.6 to try again." When the device has not finished starting the firmware it runs, the update does not start, and the page says "The device has not finished starting the firmware it runs. Disconnect it, connect it again, then press the button again."
 
-When a model change stops after the device began writing the model, the model on the device does not run until a model is installed. The page says, for example, "The update stopped while model Mu 171K was being sent: the connection to the device dropped. The model on the device does not run until a model is installed. Recording and streaming work as before. Press Install model Mu 171K."
+When a model change stops after the device began writing the model, the model on the device does not run until a model is installed. The page says, for example, "The update stopped while model Mu 171K was being sent: the connection to the device dropped. The model on the device does not run until a model is installed. Recording and streaming from the electrodes work as before. Press Install model Mu 171K."
 
 ## What the device refuses
 
@@ -625,7 +625,7 @@ await device.stop()
 
 Lead-off detection passes a very small current through the electrodes, so it is off until you turn it on, and the device takes the change only while it is not streaming. Every sample says whether detection was running, in `sample.leadoff_active`, and whether its lead-off bits are the device's verdict on contact, in `sample.leadoff_judged`. A lead-off byte of zero is an attached electrode only where both are true.
 
-From firmware 1.4.6 the IntoMind One judges each electrode over a block of 0.512 s of samples, and until its first judgment of a stream every bit reads 0. A sample the device loses starts its block over, and each packet carries the bits of its last sample. So in a stream the library started with detection on, `leadoff_judged` is false until a packet whose last sample is the round(0.512 × rate)th or later. The count starts at the stream's first sample, and again at the first sample after a gap or a break before then. While detection is on, the device samples at gain 1, and each sample is scaled by the gain its packet carries.
+From firmware 1.4.6 the IntoMind One judges each electrode over a block of 0.512 s of samples, and until its first judgment of a stream every bit reads 0. A sample the device loses starts its block over, and each packet carries the bits of its last sample. So on firmware 1.4.6, in a stream the library started with detection on, `leadoff_judged` is false until a packet whose last sample is the round(0.512 × rate)th or later. The count starts at the stream's first sample, and again at the first sample after a gap or a break before then. From firmware 1.4.7 the device says in each packet whether its bits are its judgment, as `leadoff_judged` on each packet `device.on_packet` receives, and in any stream `sample.leadoff_judged` follows it with no count, since the first judgment can also come later, when the device has to start its 0.512 s over for a reason of its own, which the library cannot see. While detection is on, the device samples at gain 1, and each sample is scaled by the gain its packet carries.
 
 ## The synthetic signal
 
@@ -634,7 +634,7 @@ await device.set_mode("synthetic")          # the generator, at 500 samples per 
 await device.set_mode("normal")             # back to the electrodes
 ```
 
-Turn embeddings and predictions off first, because the device runs one neural network at a time. Every generated sample has `sample.synthetic` set. See [the device](https://docs.intomind.com/device.html#the-synthetic-signal) for what the signal is.
+Turn embeddings and predictions off first, because the device runs one neural network at a time. From firmware 1.4.7 turn lead-off detection off first too, because detection measures the electrodes and the synthetic signal does not come from them: synthetic mode is refused while detection is on, and `device.set_leadoff(True)` is refused in synthetic mode. Synthetic mode, and the start of a synthetic stream, are also refused while a model is being sent to the device or the model on it does not run, since the generator is installed with the model. Every generated sample has `sample.synthetic` set. See [the device](https://docs.intomind.com/device.html#the-synthetic-signal) for what the signal is.
 
 ## The model
 
@@ -919,7 +919,7 @@ What these two exports report, beyond the six things every export reports:
 
 Lead-off detection reports which electrodes have come off, and it runs only when it is turned on. A lead-off reading of zero means every electrode was attached only while detection ran and the reading was a judgment of contact, so every file carries lead-off only where the recording says both, and says so. On the IntoMind One each channel's bit is its positive electrode, and no bit stands for the reference electrode.
 
-On the IntoMind One from firmware 1.4.6, the samples sent before the device's first lead-off judgment of a stream are marked not judged. That judgment comes 0.512 seconds after the stream starts with detection on, or later where samples were lost before then. Every export leaves their lead-off empty instead of calling them attached. Until that judgment every bit reads 0, which says neither that an electrode is attached nor that one is off, and the recording holds `leadoff_judged`, one flag per sample, false for each of those samples. While detection is on, the device samples at gain 1, and a recording carries the gain its packets carry, so its microvolts are scaled by gain 1 there.
+On the IntoMind One from firmware 1.4.6, the samples sent before the device's first lead-off judgment of a stream are marked not judged. That judgment comes 0.512 seconds after the stream starts with detection on, or later where samples were lost before then. From firmware 1.4.7 the device says in each packet whether its bits are that judgment, and the samples are marked by what it says, since the judgment can also come later, when the device has to start its 0.512 seconds over for a reason of its own, which no program can see. Every export leaves their lead-off empty instead of calling them attached. Until that judgment every bit reads 0, which says neither that an electrode is attached nor that one is off, and the recording holds `leadoff_judged`, one flag per sample, false for each of those samples. While detection is on, the device samples at gain 1, and a recording carries the gain its packets carry, so its microvolts are scaled by gain 1 there.
 
 An IntoMind One whose firmware is older than 1.4.6 cannot check electrode contact: its lead-off detection does not work, and every electrode reads off whether it touches skin or not. No sample taken with detection on carries a verdict, and a recording holds `leadoff_judged` false for each of them. A recording of such firmware that holds no `leadoff_judged` is read the same way, from the firmware its manifest names. No export of a recording made on that firmware calls an electrode off: csv and tsv have no lead-off column, bdf and edf carry no lead-off label, and `contact` is `not checked`.
 
@@ -1015,7 +1015,7 @@ let name = session.set_name("Ada", "Blue", "IntoMind One")?;       // refused un
 let synthetic = session.set_mode(mode::SYNTHETIC)?;                // the generated signal
 ```
 
-An IntoMind One whose firmware is older than 1.4.6 cannot check electrode contact: its lead-off detection does not work, and every electrode reads off whether it touches skin or not. On such a device `session.set_leadoff(true)` is refused with `Error::NotCapable("leadoff")` before any command is made, and with detection on no row carries a verdict. `session.set_leadoff(false)` is not refused. From firmware 1.4.6 the device judges each electrode over a block of 0.512 s of samples, and until its first judgment of a stream every bit reads 0. A sample the device loses starts its block over, and each packet carries the bits of its last sample. So in a stream the session started with detection on, no row carries a verdict until a batch whose last sample is the round(0.512 × rate)th or later. The count starts at the stream's first sample, and again at the first sample after a gap or a break before then. `session.judged_from(&batch)` gives the first row of a batch that carries one. Every row of a batch carries its packet's bits, so that is 0 or the batch's number of rows. While detection is on, the device samples at gain 1, and `batch.microvolts` scales each sample by the gain its batch carries.
+An IntoMind One whose firmware is older than 1.4.6 cannot check electrode contact: its lead-off detection does not work, and every electrode reads off whether it touches skin or not. On such a device `session.set_leadoff(true)` is refused with `Error::NotCapable("leadoff")` before any command is made, and with detection on no row carries a verdict. `session.set_leadoff(false)` is not refused. From firmware 1.4.6 the device judges each electrode over a block of 0.512 s of samples, and until its first judgment of a stream every bit reads 0. A sample the device loses starts its block over, and each packet carries the bits of its last sample. So on firmware 1.4.6, in a stream the session started with detection on, no row carries a verdict until a batch whose last sample is the round(0.512 × rate)th or later. The count starts at the stream's first sample, and again at the first sample after a gap or a break before then. From firmware 1.4.7 the device says in each packet whether its bits are its judgment, and in any stream the session follows it with no count, since the first judgment can also come later, when the device has to start its 0.512 s over for a reason of its own, which the session cannot see. `session.judged_from(&batch)` gives the first row of a batch that carries one. Every row of a batch carries its packet's bits, so that is 0 or the batch's number of rows. While detection is on, the device samples at gain 1, and `batch.microvolts` scales each sample by the gain its batch carries.
 
 ## Processing on the device
 
@@ -1172,7 +1172,7 @@ document.querySelector("#connect")?.addEventListener("click", async () => {
 
 `requestAndConnect` must run from a click, on a page served over HTTPS or from `localhost`. The first connection pairs the device. `link.info` is what the device reported when it connected, and scaling a sample to microvolts needs it. Each batch carries the index and device time of its first sample, and a gap is announced before the batch that follows it.
 
-Every batch says whether lead-off detection was running, in `batch.leadoffActive`, and from which row its lead-off bits are a judgment of contact, in `batch.judgedFrom`, which `batch.leadoffJudged(row)` answers for one row. It says both because a lead-off byte of zero is an attached electrode only where detection was running and the bits are a judgment. On the IntoMind One from firmware 1.4.6, the rows of a stream the session started with detection on are not judged until the device's first lead-off judgment of the stream. That comes 0.512 seconds after the stream starts, or later where samples were lost before then, since a sample the device loses starts its 0.512 seconds over. Every row of a batch carries its packet's bits, so `judgedFrom` is 0 or the batch's length. While detection is on, the device samples at gain 1, and `batch.microvolts` scales each sample by the gain its batch carries.
+Every batch says whether lead-off detection was running, in `batch.leadoffActive`, and from which row its lead-off bits are a judgment of contact, in `batch.judgedFrom`, which `batch.leadoffJudged(row)` answers for one row. It says both because a lead-off byte of zero is an attached electrode only where detection was running and the bits are a judgment. On the IntoMind One from firmware 1.4.6, the rows of a stream the session started with detection on are not judged until the device's first lead-off judgment of the stream. That comes 0.512 seconds after the stream starts, or later where samples were lost before then, since a sample the device loses starts its 0.512 seconds over. On firmware 1.4.6 the session counts that time itself. From firmware 1.4.7 the device says in each packet whether its bits are a judgment, and the session goes by what it says, in any stream, since the judgment can also come later, when the device has to start its 0.512 seconds over for a reason of its own, which the session cannot see. Every row of a batch carries its packet's bits, so `judgedFrom` is 0 or the batch's length. While detection is on, the device samples at gain 1, and `batch.microvolts` scales each sample by the gain its batch carries.
 
 A program hears that a link dropped through the `onDisconnect` it gives when connecting. Nothing connects again by itself: `link.connect()` connects the same connection again, with its session and its listeners kept, and starts nothing on the device. Before it subscribes to each characteristic the device notifies on, the connection ends any subscription the browser still holds to it, so a device that restarted or dropped out is heard again once it is connected again.
 
@@ -1338,7 +1338,7 @@ const saved = (await Promise.all([
 await chain.disconnect(third);                                // the others carry on
 ```
 
-`run` runs any registered experiment, the package's or your own, on the devices named, one device or any collection of them, or on every device of the chain when none is named. It gives back the name of every recording it saved. `recordTo` hands the samples of every device `startAll` starts to `write`, in the columns the Python library's `record_to` writes, and gives back the function that stops writing. Before any device starts, `startAll` refuses a device with more channels than the header names. `disconnect` lets one device go while the others carry on. What a step does to a device, what a run and a step refuse, and what each device's setup in `cfgs` is are the Python library's, under its [experiments](https://docs.intomind.com/python.html#experiments). JavaScript cannot end a promise from outside, so a step that fails does not end the others beside it as a Python task group does. The experiment's own code ends them by setting the run's Stop, `ctx.stop.set()`, and each saves what it recorded.
+`run` runs any registered experiment, the package's or your own, on the devices named, one device or any collection of them, or on every device of the chain when none is named. It gives back the name of every recording it saved. `recordTo` hands the samples of every device `startAll` starts to `write`, in the columns the Python library's `record_to` writes, and gives back the function that stops writing. Before any device starts, `startAll` refuses a device with more channels than the header names. `disconnect` lets one device go while the others carry on. It calls that device's own `disconnect()`, which first asks the device to end the link. From firmware 1.4.7 the device does, so it is free at once for another computer. Older firmware does not know the request, and the connection lets go of the link itself. What a step does to a device, what a run and a step refuse, and what each device's setup in `cfgs` is are the Python library's, under its [experiments](https://docs.intomind.com/python.html#experiments). JavaScript cannot end a promise from outside, so a step that fails does not end the others beside it as a Python task group does. The experiment's own code ends them by setting the run's Stop, `ctx.stop.set()`, and each saves what it recorded.
 
 ## Experiments and analyses
 
@@ -1639,10 +1639,13 @@ The encoder's weights stay on the device. They arrive only in signed updates fro
 
 # IntoMind BLE Protocol v1.4
 
-Status: as built in firmware 1.4.2 and later. Units ship firmware 1.4.6,
-2026-11-15, which changes how the IntoMind One detects lead-off, with
-nothing on the wire changed (section 28). Firmware 1.4.5, 2026-10-05,
-keeps every queued sample at a numbering restart.
+Status: as built in firmware 1.4.2 and later. Units ship firmware 1.4.7,
+2026-11-27, which adds DISCONNECT, the copy not running in boot
+information and a flag for lead-off judgments, and corrects what sections
+29 and 31 to 33 describe (sections 28.3 and 29 to 34). Firmware 1.4.6,
+2026-11-15, changed how the IntoMind One detects lead-off, with nothing on
+the wire changed (section 28). Firmware 1.4.5, 2026-10-05, keeps every
+queued sample at a numbering restart.
 Firmware 1.4.1 built all of it but section 27, and firmware 1.4.0,
 2026-10-02, all but sections 26 and 27. It supersedes 1.3 under the
 rules of section 0 of 1.1: a 1.3 host works against a 1.4 device, and a
@@ -1663,16 +1666,48 @@ What 1.4 adds:
   device holds, what START and FINISH answer, what ACTIVATE does when its
   answer cannot be sent, who sets the link's MTU and interval, and what the
   lamp shows during a transfer. No new number.
+- **DISCONNECT** (section 30): a host asks the device to end the link from
+  its own side. One control opcode.
+- **The sample index and the model's windows** (section 31): the index
+  starts at 1, a window is exactly the samples it names, no window spans a
+  lost sample, a window says when a sample in it never reached the host,
+  and the next output says when one before it was never sent. No new
+  number.
+- **The synthetic signal's timing and what it excludes** (section 32): its
+  timestamps keep the device clock's time, a stream starts with index 1,
+  and synthetic mode excludes lead-off detection and a weights update. No
+  new number.
+- **A device with no working model** (section 33): what it claims and what
+  it answers. No new number.
+- **The copy not running in boot information** (section 34). Four bytes
+  appended to GET_BOOT_INFO.
+- **A flag for lead-off judgments** (section 28.3). One data flag.
 
-Two things defined earlier change. The LIST_HEADS trailer of 1.3 is
+Sections 30 to 34, the flag, and the passages of section 29 marked so are
+as built in firmware 1.4.7.
+
+Some things defined earlier change. The LIST_HEADS trailer of 1.3 is
 withdrawn, because with it the answer is longer than any answer may be,
-and no device ever sent it (section 26.1). And the size of an embedding
+and no device ever sent it (section 26.1). The size of an embedding
 notification, which section 19.2 of 1.2 tied to the negotiated MTU with a
-wrong count, is now at most 156 bytes on every link (section 27). Nothing
-else already defined in 1.0, 1.1, 1.2, or 1.3 changes meaning, size, or
-number. Section 29 changes nothing on the wire: it says what the device
+wrong count, is now at most 156 bytes on every link (section 27). From
+firmware 1.4.7 the answer to GET_BOOT_INFO is 12 bytes where it was 8
+(section 34), `window_samples`, capability bit 7 and `encoder_id` say what
+sections 31.2 and 33 give them, and START, FINISH and QUERY answer as the
+passages of section 29 marked "from firmware 1.4.7" say. Nothing else
+already defined in 1.0, 1.1, 1.2, or 1.3 changes meaning, size, or number.
+Section 29 otherwise changes nothing on the wire: it says what the device
 does where sections 3, 6 and 9 of 1.0 and 1.1, and section 17.2 of 1.2,
 say otherwise.
+
+Two sentences of earlier versions are restated. Section 6 of 1.0 says
+RESET_EPOCH zeroes `sample_index`: the first sample of a stream and of an
+epoch is index 1 (section 31.1). Section 20.1 of 1.3 puts timed windows at
+sample n × T × rate from the epoch: they start with the stream's first
+sample, at index 1 + n × T × rate (section 31.5). Sections 31 to 33
+otherwise say what a device does from firmware 1.4.7 where sections 5, 6
+and 10 of 1.1, section 19 of 1.2 and sections 20, 22 and 23 of 1.3 name a
+thing without defining it, or where the device did otherwise.
 
 Device Info's `app_slot_bytes` and `weights_image_bytes` keep their
 meaning. Firmware 1.4.0 divides its flash anew and reports 290816 and
@@ -1685,6 +1720,9 @@ meaning. Firmware 1.4.0 divides its flash anew and reports 290816 and
 |---|---|---|
 | Control status | 7 | refused while USB power is present, section 25 |
 | Control opcode | 0x8A | LIST_HEAD_ENCODERS, section 26 |
+| Control opcode | 0x54 | DISCONNECT, section 30, from firmware 1.4.7 |
+| Data flag | bit 5 | `leadoff_judged`, section 28.3, from firmware 1.4.7 |
+| GET_BOOT_INFO bytes 8..11 | appended | the copy not running, section 34, from firmware 1.4.7 |
 
 None of these collides with a number in use or reserved (section 14 of
 1.1, the numbers of 1.2 and 1.3). Control status 6 stays unassigned,
@@ -1810,8 +1848,9 @@ No number is assigned, and nothing else changes.
 
 ## 28. Lead-off detection
 
-Nothing on the wire changes: SET_LEADOFF, `leadoff_active` and `loff_statp`
-keep their numbers and meaning, and bit n set is still channel n+1 off.
+SET_LEADOFF, `leadoff_active` and `loff_statp` keep their numbers and
+meaning, and bit n set is still channel n+1 off. From firmware 1.4.7 one
+data flag is added, bit 5 (section 28.3). Nothing else on the wire changes.
 Section 28.1 holds for every device that claims the `leadoff` capability.
 Sections 28.2 and 28.3 hold for the IntoMind One from firmware 1.4.6, which
 detects lead-off in a way that works without a bias electrode, which it does
@@ -1847,6 +1886,25 @@ a check uses the samples after the first 0.512 s, and a check of one
 second leaves about half a second to judge from. A check of three seconds
 leaves five judgments.
 
+From firmware 1.4.7 a packet says whether its bits are a judgment. Data
+flag bit 5, `leadoff_judged`, is set when `loff_statp` in that packet is
+the device's judgment of each electrode. It is clear while detection is on
+and no judgment has been made yet in the stream, when the bits read 0 and
+say nothing, and it is clear whenever `leadoff_active` is clear. Once a
+stream has a judgment the bit stays set to the stream's end, and the bits
+are the latest judgment.
+
+The first judgment comes 0.512 s after the stream's first sample only when
+nothing interrupts it. A lost sample starts the 0.512 s over. So does a
+reversal of the detection current that does not take: the device reverses
+that current every 0.256 s, and when a reversal fails, the 0.512 s under
+way has no proper wave to judge and is started over. A host cannot see
+that. So on a
+device with firmware 1.4.7 or later a host reads the bits from the packets
+that carry bit 5, and keeps no clock of its own. A device before 1.4.7
+never sets the bit, and a host judges its bits from 0.512 s after the
+stream's first sample, as above.
+
 The reference electrode is not judged, and no bit stands for it.
 
 ## 29. An update as the device takes it
@@ -1854,7 +1912,12 @@ The reference electrode is not judged, and no bit stands for it.
 Sections 3, 6 and 9 of 1.0 and 1.1, and section 17.2 of 1.2, say several
 things about an update and about the link that the device does otherwise.
 This section says what the device does, as built in firmware 1.4.2 and
-later. No number is assigned, and nothing on the wire changes.
+later. No number is assigned. Five passages are marked "from firmware
+1.4.7": there the device does from 1.4.7 what the passage says, and did
+before it what the text around it says. Three of them change what a host
+reads in an answer: `chunk_max` in START's (29.2), FINISH's status on a
+failed transfer, and the bytes QUERY's `crc32` covers (29.3). No other
+request or answer changes.
 
 ### 29.1 Writes, and the progress check
 
@@ -1876,6 +1939,11 @@ from `offset`.
   Section 9.2 says it is smaller when the MTU is smaller, and it is not.
   On a link whose MTU is below 247, a host writes at most MTU − 3 bytes at
   a time.
+  From firmware 1.4.7 `chunk_max` is what section 9.2 says it is: the
+  smaller of `update_chunk_max` and the link's MTU less 3, as the link
+  stands when START is answered. A host that cannot read the link's MTU
+  writes `chunk_max` bytes at a time. An identical START sent on another
+  link, as after a reconnect, is answered for that link.
 - `resume_offset` counts the bytes held from an identical START whose
   transfer the device is still receiving, and is 0 otherwise. A dropped
   link does not end a transfer: the device holds it until FINISH, ABORT or
@@ -1901,6 +1969,15 @@ device takes no further writes. FINISH then gives the reason in
 FINISH sent before all `total_len` bytes have arrived fails the transfer
 with status 6 and `verify_result` 1. A failed transfer cannot be resumed.
 
+From firmware 1.4.7, FINISH on a transfer that has already failed answers
+status 6 with the reason in `verify_result`, as section 9.2 has it. Before
+1.4.7 it answered status 4 with the same reason.
+
+From firmware 1.4.7, QUERY's `crc32` covers exactly the `offset` bytes it
+reports. On a file refused at its envelope that is the envelope's 32
+bytes. Before 1.4.7 it covered the whole of the write that carried the
+envelope's last byte.
+
 ### 29.4 ACTIVATE
 
 The device answers ACTIVATE and then restarts (section 9.2). When the
@@ -1917,6 +1994,14 @@ Section 3 says the device requests an ATT MTU of 247 and a connection
 interval. The device requests neither. The host asks for the MTU, and the
 device agrees to at most 247. The host chooses the connection interval.
 
+From firmware 1.4.7 the device asks for one thing. Five seconds after a
+connection, when the link's supervision timeout is under 4 seconds, it asks
+the host for a timeout of 4 seconds, with the connection interval and the
+latency the link already has, so that a short dropout in the radio does
+not end the link and the stream with it. A host may refuse, and the link
+then stays as the host set it. On a link whose timeout is 4 seconds or
+more the device asks for nothing.
+
 Section 6 gives the Control Point's status 3 as "refused while streaming
 or while a transfer is active". The device refuses no Control Point
 request because a transfer is active. What a stream and a transfer
@@ -1930,6 +2015,297 @@ image is being carried over the update service, and names only an image.
 The update service carries a user head as well (section 9 of 1.1), and the
 lamp shows "update in progress" during every transfer over the update
 service, a head included.
+
+From firmware 1.4.7 the lamp shows it while a transfer is being received,
+and while a verified image waits for ACTIVATE, and at no other time. A
+head's transfer is over at its verified FINISH, because nothing activates
+a head. A Control Point request during a transfer does not change what
+the lamp shows. Before 1.4.7 such a request put the lamp back to connected
+until the next Update Control request, and a head's finished transfer left
+it showing "update in progress" until the next Control Point request.
+
+## 30. DISCONNECT
+
+A program that lets go of a link does not always end it. Some systems keep
+the link to a paired device after the program that used it has let go, and
+the device then stays connected, does not advertise, and cannot be found
+by another host until it is switched off. Only the device can end such a
+link. From firmware 1.4.7 a host can ask it to.
+
+| Opcode | Name | Arg | Response payload | Notes |
+|---|---|---|---|---|
+| 0x54 | DISCONNECT | | | the device answers, then ends the link from its own side |
+
+The device answers status 0 and then disconnects. It disconnects once the
+host has confirmed the answer, and it disconnects all the same when the
+answer could not be sent.
+
+What follows is what follows any lost link. A stream stops, and embeddings
+are turned off (section 19 of 1.2). A transfer under way is kept (section
+29.2). CLEAR_BONDS, when it was asked for, takes effect (section 6 of
+1.0). The device then advertises again.
+
+DISCONNECT takes no argument. Sent with one it answers status 1, and the
+link stays.
+
+A device before firmware 1.4.7 does not know the request and answers
+status 1, as it answers every opcode it does not know. A host that gets
+status 1, or no answer, lets go of the link as it did before.
+
+## 31. The sample index, and the model's windows
+
+Section 10 of 1.1 says a window is the `window_samples` raw samples
+starting at `sample_index`, and that a host aligns predictions with its
+recording through the index it uses for the stream. Section 2 says any
+loss is announced. This section says what the device does from firmware
+1.4.7 so that both hold for predictions (section 10 of 1.1) and embeddings
+(section 19 of 1.2) at every rate and across every loss.
+
+### 31.1 The index starts at 1
+
+The first sample of a stream carries `sample_index` 1, and so does the
+first sample after RESET_EPOCH, in EEG Data and in synthetic data
+(section 22 of 1.3) alike. Section 6 of 1.0 says RESET_EPOCH zeroes the
+index. The count is zeroed, and the first sample after it is 1.
+
+The measured stream has been numbered this way by every firmware. From
+firmware 1.4.7 the synthetic stream is too. Before 1.4.7 the first
+synthetic sample after RESET_EPOCH carried 0.
+
+The first packet of a stream, and the first after RESET_EPOCH, is flagged
+as a break with no count (section 5). When that packet's `sample_index` is
+n, greater than 1, the n − 1 samples before it were lost at the start.
+
+### 31.2 A window is the samples it names
+
+- `sample_index` and `device_time` are the index and the device time of
+  the window's first raw sample, the values that sample carries in the
+  stream. Before 1.4.7 `device_time` was worked out from the stream's
+  start at the nominal rate, and moved away from the sample's own time as
+  the stream ran.
+- `window_samples` is the window's length in raw samples at the stream's
+  rate. For the launch model's window of 2000 samples at its native 500
+  SPS that is 1000 at 250 SPS, 2000 at 500 and 4000 at 1000. Before 1.4.7
+  the field read 2000 at every rate.
+- A window starts on a sample of the stream. At 250 SPS, where the model's
+  copy holds a value between each two samples, a window starts on a
+  sample and never between two.
+- The model's copy takes consecutive samples only. When the stream loses a
+  sample, a step in the index (section 5), the copy starts over at the
+  next sample, as it does at a new stream. No window spans a lost sample,
+  and a result that was being computed when the sample was lost is not
+  sent. Before 1.4.7 the copy closed the hole up, and every later window
+  of the stream named an index too early by the number of samples lost.
+- RESET_EPOCH starts the copy over as well. No window spans a reset, and
+  the windows after it are numbered in the new epoch. Before 1.4.7 they
+  kept the old epoch's numbers.
+
+### 31.3 `gap_in_window`
+
+Bit 0 of the prediction flags and of the embedding flags is named in
+section 10 of 1.1 and section 19.2 of 1.2 and defined in neither. It is
+set when at least one raw sample inside the window never reached the host.
+
+With 31.2, no window holds a sample the device never took, since such a
+loss starts the model's copy over. What remains is a sample the device
+took and could not keep for the host, because its buffer of samples
+waiting to be sent was full: the model had the sample, the host did not,
+and the stream marks the loss (section 5). The window that holds such a
+sample sets bit 0. A host that sees the bit knows its own recording has a
+hole inside that window. Before 1.4.7 the bit was never set.
+
+### 31.4 An output the device made and could not send
+
+Section 20.3 of 1.3 sets bit 1 on a window when at least one window
+between it and the one described before it went undescribed. From
+firmware 1.4.7 that covers every output the device made and the host
+never got:
+
+- A prediction that gave way in the device's queue. The device queues
+  predictions for the host and never waits for it. When the queue is full
+  the oldest prediction gives way to the newest. Before 1.4.7 a full queue
+  lost the newest and the oldest.
+- A prediction, or a part of an embedding, that the link could not carry
+  whole, on a link whose MTU is under the 159 that section 3 of 1.0
+  requires.
+- An embedding window the host did not finish taking in the time the
+  device allows a part.
+- An embedding window left incomplete by a change of form (31.6).
+- The windows around a lost sample (31.2), when a window had been
+  described earlier in the stream.
+
+The next prediction that is sent carries bit 1, and so does every part of
+the next embedding window the device builds. Predictions and embeddings
+are marked each on their own. As section 20.3 says, the bit is clear on
+the first window described after START, and it is clear on the first
+after RESET_EPOCH.
+
+At each new connection the device empties its queues of predictions and
+embeddings, and at the end of each connection it starts the model's copy
+over. A host never receives an output made for the host before it.
+
+### 31.5 Timed windows start with the stream's first sample
+
+Section 20.1 of 1.3 puts the windows of an interval T at sample
+n × T × rate from the epoch, for n = 0, 1, 2 and on. With the first sample
+at index 1, window n starts at index 1 + n × T × rate, and the first window
+begins with the stream's first sample.
+
+Interval 0 is not on that grid. The device takes the newest complete
+window at the moment its pass begins (section 20.1), which is a few
+samples after that window's last sample arrived. The first window of a
+stream therefore starts a few samples after index 1, and the windows that
+follow it back to back keep that start. Section 20.1 says 0 and 4 describe
+the same windows on the IntoMind One. They are windows of the same length
+at the same spacing, and they start a few samples apart.
+
+Before 1.4.7 the device started timed windows at index n × T × rate for
+n = 1, 2 and on, so the first T × rate − 1 samples of a stream were in no
+window.
+
+After a lost sample the grid is where it was. The next window described
+is the first one on the grid that the model's copy holds whole (31.2).
+
+### 31.6 A change of the embeddings form
+
+SET_EMBEDDINGS (section 19.1 of 1.2) may be sent while embeddings are on.
+From firmware 1.4.7 the new form takes effect at once. The device stops
+building and sending the earlier form when it acts on the request, so
+nothing in the earlier form follows the answer to SET_EMBEDDINGS except a
+notification that was already on its way to the link. A window that was
+going out when the form changed is left incomplete, and the next window
+carries bit 1 (31.4). A window the model was still computing is sent in
+the new form. Form 0 stops embeddings the same way.
+
+A host puts its reader for the new form in place when the answer arrives.
+Before 1.4.7 the device finished the window it was sending in the earlier
+form.
+
+## 32. The synthetic signal
+
+### 32.1 Its timing
+
+Section 22 of 1.3 streams synthetic samples with the stream's own
+timestamps, indices and cadence. From firmware 1.4.7:
+
+- A synthetic stream's samples are 1/500 s apart in `device_time` from its
+  first sample, and each sample is issued when the device clock reaches
+  its time. A synthetic packet's `device_time` and TIME_SYNC
+  (section 6 of 1.0) therefore stay together for as long as the stream
+  runs. Before 1.4.7 samples left the device slower than their timestamps
+  said, and the timestamps fell steadily behind the device clock.
+- A stream starts when the generator has made its first slice. START is
+  answered at once, and the first packet follows when that slice is
+  ready. Its first sample is index 1, and its `device_time` is the moment
+  it was issued. Before 1.4.7 the stream's clock started at START, the
+  samples due before the first slice was ready were passed over, and the
+  stream opened at whatever index the generator had caught up at, flagged
+  as an ordinary start.
+- A slice that is not ready when its samples are due is still a gap the
+  stream marks, as section 22.2 says.
+
+### 32.2 Synthetic mode and lead-off detection
+
+Synthetic mode and lead-off detection exclude each other, as synthetic
+mode and the model do (sections 22.1 and 22.4 of 1.3). Detection measures
+the electrodes through the converter, which a synthetic stream does not
+run.
+
+- SET_MODE 3 answers status 3 while detection is on.
+- SET_LEADOFF 1 answers status 3 in synthetic mode. SET_LEADOFF 0 is not
+  refused.
+
+A synthetic packet therefore never has `leadoff_active` set. Before 1.4.7
+both requests were accepted, and a synthetic packet could say detection
+was on over samples no electrode had produced, with every lead-off bit 0.
+
+### 32.3 Synthetic mode and a weights update
+
+The generator and its decoder travel in the weights image (section 22 of
+1.3), and that image is written in place (section 23 of 1.3).
+
+- While a weights transfer is in progress, a device that is not in
+  synthetic mode answers SET_MODE 3 with status 3, and one that is answers
+  START_STREAM with status 3.
+- After a transfer that wrote to the weights and did not end in a restart,
+  when GET_MODEL_INFO reports state 1, both requests answer status 2 until
+  a restart puts verified weights in force.
+- The `generator` byte of GET_MODEL_INFO (section 20.2 of 1.3) reads 0 in
+  both cases.
+
+A converter mode is never refused for the weights, and the measured
+signal streams whatever state they are in. Before 1.4.7 neither request
+was refused.
+
+## 33. A device with no working model
+
+A device that carries the model runtime can be without weights it vouches
+for: its weights did not verify at power on, or a weights transfer wrote
+to them and did not end in a restart (section 23 of 1.3). From firmware
+1.4.7 such a device says so the same way everywhere.
+
+- **Device Info.** A device whose weights did not verify at power on sets
+  capability bit 7, model, and leaves bits 8 (model_ready), 9, 12 and 15
+  clear. Before 1.4.7 bit 7 was clear as well, and the device read
+  as one built without a model. Device Info says how the weights stood at
+  power on. GET_MODEL_INFO says how they stand now.
+- **GET_MODEL_INFO** answers status 0 with `model_state` 1. Before 1.4.7
+  it answered status 2.
+- **Every other model request** answers status 2: SET_PREDICTIONS,
+  SELECT_HEAD, LIST_HEADS, LIST_HEAD_ENCODERS, REMOVE_HEAD,
+  SET_MODEL_INTERVAL, GET_MODEL_INTERVAL, SET_PREDICTION_INPUT,
+  GET_PREDICTION_INPUT, and SET_EMBEDDINGS with a form other than 0. A
+  device that claimed embeddings at power on still answers SET_EMBEDDINGS
+  0 with status 0, so a host can always turn them off. Before 1.4.7, after
+  a transfer had broken the weights, SET_PREDICTION_INPUT,
+  GET_PREDICTION_INPUT and SET_EMBEDDINGS were still accepted, and
+  embeddings a host had asked for never came.
+- **`encoder_id`** in GET_MODEL_INFO reads zero unless `model_state` is 2,
+  as section 6 of 1.1 says. With no weights there is no model to name, and
+  during a weights transfer, state 3, the old id no longer names what the
+  device holds. Before 1.4.7 the device kept showing the old id during a
+  transfer.
+- **A transfer leaves the model as it finds it** (section 23 of 1.3). A
+  model that was not working before a weights transfer is not working
+  after one that is aborted or fails. Before 1.4.7 a transfer that was
+  aborted before it wrote anything left such a device reporting state 2.
+- **The weights version.** `weights_major`, `weights_minor` and
+  `weights_patch` read 0 on the IntoMind One. Its weights carry no version
+  of their own, and `encoder_id` is what tells one model from another.
+
+A host re-reads GET_MODEL_INFO after any weights transfer, as section 23
+of 1.3 says.
+
+## 34. Boot information: the copy not running
+
+GET_BOOT_INFO (section 6 of 1.0) gains four bytes, appended at offset 8:
+
+```
+offset type   field
+8      u8     other_state    the application copy the device is not running:
+                             0 no image it would start
+                             1 written and activated, waiting for its first start
+                             2 started on trial and not yet confirmed
+                             3 ran and confirmed itself
+                             4 refused: it did not start on trial, or it is older than the device accepts
+                             5 being written by an update since the device started
+9      u8     other_major
+10     u8     other_minor
+11     u8     other_patch    the firmware version that copy holds, 0.0.0 in states 0 and 5
+```
+
+A 1.0 host reads eight bytes and never sees them. A host reading a device
+before firmware 1.4.7 sees the answer end at eight bytes and knows nothing
+of the other copy.
+
+States 0 to 4 are what the device's own boot record says of that copy, as
+the device found it when it last started. From the first byte an update
+writes to that copy, the state reads 5 and the version 0.0.0 until the
+device next starts, because the record no longer describes what the copy
+holds.
+
+A host learns from these bytes whether the copy a device would fall back
+to holds the firmware it expects: state 3, with that version.
 
 <!-- https://docs.intomind.com/safety.html -->
 
@@ -1991,7 +2367,7 @@ Recordings are written to your own computer. The Command Center and the Python l
 | Embedding | The 76 numbers the encoder produces for each window. Heads read them. |
 | Encoder | The neural network on the device that produces embeddings and tokens. |
 | Filter | A high-pass filter removes slow drift, a low-pass filter removes fast content, and a notch filter removes a narrow band, such as the mains frequency. |
-| Firmware | The software the device runs. Units ship firmware 1.4.6, and the Command Center [updates it](https://docs.intomind.com/updating.html). |
+| Firmware | The software the device runs. Units ship firmware 1.4.7, and the Command Center [updates it](https://docs.intomind.com/updating.html). |
 | Gain | How much the ADC amplifies the signal before converting it, from 1 to 24. |
 | Gap | A place in a stream where samples were lost. The stream says where and how many. |
 | Generator | The small model on the device that produces the synthetic signal. |

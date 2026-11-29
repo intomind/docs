@@ -5,7 +5,7 @@ description: How to update an IntoMind One's firmware and model with the Command
 
 # Updating
 
-The Command Center's web page at https://neuroscientific.cc updates an IntoMind One's firmware and its model over Bluetooth, in Chrome or Edge, from the signed files IntoMind publishes at https://download.intomind.com. The program updates them the same way, from the same files. Units ship firmware 1.4.6.
+The Command Center's web page at https://neuroscientific.cc updates an IntoMind One's firmware and its model over Bluetooth, in Chrome or Edge, from the signed files IntoMind publishes at https://download.intomind.com. The program updates them the same way, from the same files. Units ship firmware 1.4.7.
 
 ## What the page shows
 
@@ -21,7 +21,7 @@ The section offers a button only for what differs. When IntoMind offers firmware
 
 A model is changed or installed only on firmware 1.4.7 or later. On older firmware the section shows the model's line as usual, with no button for the model. Where download.intomind.com offers the device firmware 1.4.7 or later, it says in the button's place "Update the firmware to 1.4.7 or later first."
 
-Before the model changes, the page reads your head slots from the device. If a head in them was not trained with the new model, and so won't fit it, the page names it and asks whether to go on. Such heads stay in their slots, and nothing is fetched unless you go on. Each head records the encoder it was trained on, as [The model and heads](/model.html) says. Install model asks nothing first, and recording and streaming work while the model on the device does not run.
+Before the model changes, the page reads your head slots from the device. If a head in them was not trained with the new model, and so won't fit it, the page names it and asks whether to go on. Such heads stay in their slots, and nothing is fetched unless you go on. Each head records the encoder it was trained on, as [The model and heads](/model.html) says. Install model asks nothing first, and recording and streaming from the electrodes work while the model on the device does not run.
 
 ## One press does the whole update
 
@@ -45,11 +45,11 @@ When an update stops, the page says what happened, what the device runs, and wha
 
 The Command Center sends a file in writes of up to 244 bytes, and the program in writes no larger than the computer's Bluetooth says the link carries. When the computer refuses a write, or the device's progress checks show that the file is not arriving whole, the Command Center has the device drop what it holds. It then sends the file again from the start, in writes of 101 bytes, and then of 20, in the same press. The percentage counts only what the device's progress checks find it holds, so on a link that does not carry the larger writes whole it stays at 0 until the smaller writes arrive, and never goes up and back down. The page says nothing else of it. A device that holds part of the same file that does not match it is sent the file again the same way. When the file does not arrive whole in writes of 20 bytes either, the update stops, with a reason such as "the file arrived damaged".
 
-When the first copy is done and the backup is not, the page says, for example, "The device runs firmware 1.4.6. The update is not finished: the connection to the device dropped. Press Finish the update." The section then reads "Firmware 1.4.6. The update is not finished: the backup copy does not hold 1.4.6 yet." and its button, "Finish the update", writes the backup copy alone. The Command Center keeps a note of this for that device on that computer, so the button is there the next time the device connects there. Opened on its own in a browser, the page keeps the note in that browser.
+When the first copy is done and the backup is not, the page says, for example, "The device runs firmware 1.4.6. The update is not finished: the connection to the device dropped. Press Finish the update." The section then reads "Firmware 1.4.6. The update is not finished: the backup copy does not hold 1.4.6 yet." and its button, "Finish the update", writes the backup copy alone. The Command Center keeps a note of this for that device on that computer, so the button is there the next time the device connects there. Opened on its own in a browser, the page keeps the note in that browser. From firmware 1.4.7 the device itself says what its backup copy holds, so a note left over on a device whose backup copy already holds the firmware it runs is dropped when the device connects, and the section reads "Up to date".
 
 When new firmware does not start, the device goes back to the firmware it ran, and the page says "The device went back to firmware 1.4.5: firmware 1.4.6 did not start. Press Update the firmware to 1.4.6 to try again." When the device has not finished starting the firmware it runs, the update does not start, and the page says "The device has not finished starting the firmware it runs. Disconnect it, connect it again, then press the button again."
 
-When a model change stops after the device began writing the model, the model on the device does not run until a model is installed. The page says, for example, "The update stopped while model Mu 171K was being sent: the connection to the device dropped. The model on the device does not run until a model is installed. Recording and streaming work as before. Press Install model Mu 171K."
+When a model change stops after the device began writing the model, the model on the device does not run until a model is installed. The page says, for example, "The update stopped while model Mu 171K was being sent: the connection to the device dropped. The model on the device does not run until a model is installed. Recording and streaming from the electrodes work as before. Press Install model Mu 171K."
 
 ## What the device refuses
 
